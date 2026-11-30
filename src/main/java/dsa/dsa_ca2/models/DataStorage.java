@@ -1,0 +1,21 @@
+package dsa.dsa_ca2.models;
+
+import dsa.dsa_ca2.controllers.AuctionLotsAPI;
+import dsa.dsa_ca2.controllers.BiddersAPI;
+
+public class DataStorage {
+    public static AuctionLotsAPI auctionLotsAPI = new AuctionLotsAPI();
+    public static BiddersAPI biddersAPI = new BiddersAPI();
+    public AuctionLotsAPI savedLots;
+    public BiddersAPI savedBidders;
+
+    public void save(){
+        savedLots = auctionLotsAPI;
+        savedBidders = biddersAPI;
+    }
+
+    public static void reset(){
+        auctionLotsAPI.reset();
+        biddersAPI.reset();
+    }
+}

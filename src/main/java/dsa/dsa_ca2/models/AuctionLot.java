@@ -1,0 +1,155 @@
+package dsa.dsa_ca2.models;
+
+import dsa.dsa_ca2.utils.HashTable;
+import dsa.dsa_ca2.utils.LinkedList;
+
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+
+public class AuctionLot implements Comparable<AuctionLot> {
+    private int id;
+    private String name;
+    private String description;
+    private String type;
+    private String imageURL;
+    private LocalDate dateOfOrigin;
+    private boolean sold=false;
+    private double askingPrice=0.0d;
+    private double finalPrice=0.0d;
+    private LocalDateTime dateTimeOfSale;
+    private HashTable<Bid> bids;
+
+    // Constructors
+    // basic constructor
+    public AuctionLot(String name, String description, String type, String imageURL, LocalDate dateOfOrigin, double askingPrice){
+        setID();
+        setName(name);
+        setDescription(description);
+        setType(type);
+        setImageURL(imageURL);
+        setDateOfOrigin(dateOfOrigin);
+        setAskingPrice(askingPrice);
+        bids = new HashTable<>(10);
+    }
+
+    // search constructors
+    public AuctionLot(int id){
+        this.id=id;
+    }
+
+    public AuctionLot(String name){
+        setName(name);
+    }
+
+    // Getters & Setters
+    public int getID() {
+        return id;
+    }
+
+    public void setID() {
+        id=DataStorage.auctionLotsAPI.getNextLotID();
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public String getDescription() {
+        return description;
+    }
+
+    public void setDescription(String description) {
+        this.description = description;
+    }
+
+    public String getType() {
+        return type;
+    }
+
+    public void setType(String type) {
+        this.type = type;
+    }
+
+    public String getImageURL() {
+        return imageURL;
+    }
+
+    public void setImageURL(String imageURL) {
+        this.imageURL = imageURL;
+    }
+
+    public LocalDate getDateOfOrigin() {
+        return dateOfOrigin;
+    }
+
+    public void setDateOfOrigin(LocalDate dateOfOrigin) {
+        this.dateOfOrigin = dateOfOrigin;
+    }
+
+    public boolean isSold() {
+        return sold;
+    }
+
+    public void setSold(boolean sold) {
+        this.sold = sold;
+    }
+
+    public double getAskingPrice() {
+        return askingPrice;
+    }
+
+    public void setAskingPrice(double askingPrice) {
+        this.askingPrice = askingPrice>=0.0d ? askingPrice : this.askingPrice;
+    }
+
+    public double getFinalPrice() {
+        return finalPrice;
+    }
+
+    public void setFinalPrice(double finalPrice) {
+        this.finalPrice = finalPrice>=0.0d ? finalPrice : this.finalPrice;
+    }
+
+    public LocalDateTime getDateTimeOfSale() {
+        return dateTimeOfSale;
+    }
+
+    public void setDateTimeOfSale(LocalDateTime dateTimeOfSale) {
+        this.dateTimeOfSale = dateTimeOfSale;
+    }
+
+    public HashTable<Bid> getBids() {
+        return bids;
+    }
+
+    public LinkedList<Bid> getBidsList(){return bids.getAll();}
+
+    public void setBids(HashTable<Bid> bids) {
+        this.bids = bids;
+    }
+
+    @Override
+    public int hashCode(){
+        int sum = 0;
+        for(int i=0; i<name.length()/2;i++){
+            sum+=name.charAt(i);
+        }
+        return sum % 10;
+    }
+
+    @Override
+    public int compareTo(AuctionLot o) {
+        return this.id-o.getID();
+    }
+
+    @Override
+    public boolean equals(Object obj){
+        if(!(obj instanceof AuctionLot)) return false;
+
+        return this.id==((AuctionLot) obj).getID() || this.name.toLowerCase().contains((((AuctionLot) obj).name).toLowerCase());
+    }
+}
