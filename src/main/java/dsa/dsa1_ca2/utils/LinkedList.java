@@ -150,6 +150,11 @@ public class LinkedList<T extends Comparable<T>> implements Iterable<T> {
         return data;
     }
 
+    // swaps data of 2 nodes
+    public void swap(int a, int b){
+        replace(b, replace(a, get(b)));
+    }
+
     // removes & returns tail item, null if unsuccessful
     public T pop(){
         if(size==0) return null;
@@ -278,7 +283,7 @@ public class LinkedList<T extends Comparable<T>> implements Iterable<T> {
             while(c.compare(get(leftIdx), pivot)<0) leftIdx++;
             while(c.compare(get(rightIdx), pivot)>0) rightIdx--;
             if(leftIdx<=rightIdx){
-                replace(rightIdx, replace(leftIdx, get(rightIdx)));
+                swap(leftIdx, rightIdx);
                 leftIdx++;
                 rightIdx--;
             }
