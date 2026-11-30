@@ -258,6 +258,33 @@ public class LinkedListTest {
     }
 
     @Test
+    public void quickSort(){
+        assertEquals("head, 1, 2, 3, tail", fiveList.toString());
+        assertEquals("tail, head, 3, 2, 1", fiveList.quickSort((a,b) -> -1*a.compareTo(b), 0, 4).toString());
+        assertEquals("1, 2, 3, head, tail", fiveList.quickSort(0, 4).toString());
+    }
+
+    @Test
+    public void binarySearch(){
+        assertEquals("head, 1, 2, 3, tail", fiveList.toString());
+        assertEquals("tail, head, 3, 2, 1", fiveList.quickSort((a,b) -> -1*a.compareTo(b), 0, 4).toString());
+        assertEquals(0, fiveList.binarySearch((a,b) -> -1*a.compareTo(b), "tail"));
+        assertEquals(2, fiveList.binarySearch((a,b) -> -1*a.compareTo(b), "3"));
+        assertEquals(1, fiveList.binarySearch((a,b) -> -1*a.compareTo(b),"head"));
+        assertEquals(3, fiveList.binarySearch((a,b) -> -1*a.compareTo(b),"2"));
+        assertEquals(4, fiveList.binarySearch((a,b) -> -1*a.compareTo(b),"1"));
+        assertEquals(-3, fiveList.binarySearch((a,b) -> -1*a.compareTo(b), "4"));
+        // REQUIRES TESTING FOR COMPARATORS THAT ARE NOT JUST DESCENDING ORDER
+        // may just need to overload binary search w/ a (Comparator<T> c, T item, boolean desc) version & leave the default assuming ascending
+        // because if sorting & searching on something other than the default property, sign of compareTo may be meaningless
+
+        assertEquals("1, 2, 3, head, tail", fiveList.quickSort(0, 4).toString());
+        assertEquals(0, fiveList.binarySearch("1"));
+        assertEquals(-1, fiveList.binarySearch("0"));
+        assertEquals(-5, fiveList.binarySearch("music"));
+    }
+
+    @Test
     public void toStringTest(){
         assertEquals("", emptyList.toString());
         assertEquals("head", oneList.toString());

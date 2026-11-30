@@ -298,6 +298,17 @@ public class LinkedList<T extends Comparable<T>> implements Iterable<T> {
     public int binarySearch(Comparator<T> c, T item){
         int low=0, high=size-1, mid;
         if(size==0) return Integer.MIN_VALUE;
+        // if it's sorted desc instead of asc, the default compare & the comparator will probably have opposite signs
+        boolean desc = c.compare(get((high+low)/2), item)*get((high+low)/2).compareTo(item) < 0;
+
+        if(desc){
+            do{
+                mid=(high+low)/2;
+                if(get(mid).equals(item)) return mid;
+                if(c.compare(get(mid), item)<0) low=mid+1;
+                else high=mid-1;
+            }while(low<=high);
+        }
 
         do{
             mid=(high+low)/2;
@@ -306,7 +317,8 @@ public class LinkedList<T extends Comparable<T>> implements Iterable<T> {
             else low=mid+1;
         }while(low<=high);
 
-        return mid*-1;
+        mid = desc ? c.compare(get(mid), item)>0 ? (high+low-1)/2 : (high+low+1)/2 : mid;
+        return mid*-1-1;
     }
 
     public int binarySearch(T item){
