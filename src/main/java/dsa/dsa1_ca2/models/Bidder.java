@@ -1,4 +1,4 @@
-package dsa.dsa_ca2.models;
+package dsa.dsa1_ca2.models;
 
 public class Bidder implements Comparable<Bidder>{
     private int id;
@@ -76,9 +76,9 @@ public class Bidder implements Comparable<Bidder>{
     public int hashCode(){
         int sum = 0;
         for(int i=0; i<name.length()/2;i++){
-            sum+=name.charAt(i);
+            sum+=name.toLowerCase().charAt(i);
         }
-        return sum % 10;
+        return sum;
     }
 
     @Override

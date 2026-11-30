@@ -1,4 +1,4 @@
-module dsa.dsa_ca2 {
+module dsa.dsa1_ca2 {
     requires javafx.controls;
     requires javafx.fxml;
 
@@ -6,6 +6,6 @@ module dsa.dsa_ca2 {
     requires com.dlsc.formsfx;
     requires net.synedra.validatorfx;
 
-    opens dsa.dsa_ca2 to javafx.fxml;
-    exports dsa.dsa_ca2;
+    opens dsa.dsa1_ca2 to javafx.fxml;
+    exports dsa.dsa1_ca2;
 }

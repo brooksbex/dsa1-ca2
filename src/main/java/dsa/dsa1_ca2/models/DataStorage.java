@@ -1,7 +1,7 @@
-package dsa.dsa_ca2.models;
+package dsa.dsa1_ca2.models;
 
-import dsa.dsa_ca2.controllers.AuctionLotsAPI;
-import dsa.dsa_ca2.controllers.BiddersAPI;
+import dsa.dsa1_ca2.controllers.AuctionLotsAPI;
+import dsa.dsa1_ca2.controllers.BiddersAPI;
 
 public class DataStorage {
     public static AuctionLotsAPI auctionLotsAPI = new AuctionLotsAPI();

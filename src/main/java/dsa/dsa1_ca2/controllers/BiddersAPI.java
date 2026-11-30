@@ -1,8 +1,8 @@
-package dsa.dsa_ca2.controllers;
+package dsa.dsa1_ca2.controllers;
 
-import dsa.dsa_ca2.models.Bidder;
-import dsa.dsa_ca2.utils.HashTable;
-import dsa.dsa_ca2.utils.LinkedList;
+import dsa.dsa1_ca2.models.Bidder;
+import dsa.dsa1_ca2.utils.HashTable;
+import dsa.dsa1_ca2.utils.LinkedList;
 
 public class BiddersAPI {
     private HashTable<Bidder> bidders = new HashTable<>(10);

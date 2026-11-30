@@ -1,4 +1,4 @@
-package dsa.dsa_ca2;
+package dsa.dsa1_ca2;
 
 import javafx.application.Application;
 import javafx.fxml.FXMLLoader;

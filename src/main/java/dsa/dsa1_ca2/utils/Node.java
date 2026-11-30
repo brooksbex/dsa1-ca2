@@ -1,4 +1,4 @@
-package dsa.dsa_ca2.utils;
+package dsa.dsa1_ca2.utils;
 
 public class Node<E> {
     private Node<E> next;

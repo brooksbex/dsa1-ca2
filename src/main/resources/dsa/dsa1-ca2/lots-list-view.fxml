@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.CheckBox?>
+<?import javafx.scene.control.CustomMenuItem?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.Menu?>
+<?import javafx.scene.control.MenuBar?>
+<?import javafx.scene.control.MenuButton?>
+<?import javafx.scene.control.MenuItem?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.SplitPane?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.input.KeyCodeCombination?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.text.Font?>
+
+<VBox prefHeight="600.0" prefWidth="1000.0" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="dsa.controllers.CampsitesViewController">
+   <children>
+      <MenuBar>
+         <menus>
+            <Menu mnemonicParsing="false" text="File">
+               <items>
+                  <MenuItem fx:id="menuSave" onAction="#save" text="Save">
+                     <accelerator>
+                        <KeyCodeCombination alt="UP" code="S" control="DOWN" meta="UP" shift="UP" shortcut="UP" />
+                     </accelerator>
+                  </MenuItem>
+                  <MenuItem fx:id="menuOpen" onAction="#load" text="Open">
+                     <accelerator>
+                        <KeyCodeCombination alt="UP" code="O" control="DOWN" meta="UP" shift="UP" shortcut="UP" />
+                     </accelerator>
+                  </MenuItem>
+                  <MenuItem fx:id="menuReset" onAction="#reset" text="Reset">
+                     <accelerator>
+                        <KeyCodeCombination alt="UP" code="R" control="DOWN" meta="UP" shift="DOWN" shortcut="UP" />
+                     </accelerator>
+                  </MenuItem>
+               </items>
+            </Menu>
+            <Menu mnemonicParsing="false" text="View">
+               <items>
+                  <MenuItem fx:id="menuCampsites" onAction="#switchView" text="Campsites" />
+                  <MenuItem fx:id="menuGuests" onAction="#switchView" text="Guests" />
+                  <MenuItem fx:id="menuBookings" onAction="#switchView" text="Bookings" />
+               </items>
+            </Menu>
+         </menus>
+      </MenuBar>
+      <SplitPane dividerPositions="0.3115702479338843" VBox.vgrow="ALWAYS">
+         <items>
+            <ScrollPane fitToWidth="true" prefHeight="200.0" prefWidth="200.0">
+               <content>
+                  <VBox alignment="CENTER" spacing="8.0">
+                     <children>
+                        <Label alignment="CENTER" text="Add a New Campsite">
+                           <font>
+                              <Font name="System Bold" size="18.0" />
+                           </font>
+                           <VBox.margin>
+                              <Insets bottom="5.0" />
+                           </VBox.margin>
+                        </Label>
+                        <TextField fx:id="newCSName" onKeyTyped="#verifyLength" promptText="Name" />
+                        <TextField fx:id="newCSPhone" layoutX="10.0" layoutY="27.0" onKeyTyped="#verifyPhone" promptText="Phone" />
+                        <TextField fx:id="newCSEmail" layoutX="10.0" layoutY="53.0" onKeyTyped="#verifyEmail" promptText="Email" />
+                        <TextField fx:id="newCSAddress" layoutX="10.0" layoutY="78.0" onKeyTyped="#verifyLength" promptText="Address" />
+                        <MenuButton fx:id="csFacilitiesSelection" mnemonicParsing="false" prefHeight="25.0" prefWidth="231.0" text="Campsite Facilities">
+                           <items>
+                              <CustomMenuItem fx:id="otherFacilityMenuItemCS" hideOnClick="false" mnemonicParsing="false" text="Other">
+                                 <content>
+                                    <HBox alignment="CENTER_LEFT" fillHeight="false" spacing="5.0">
+                                       <children>
+                                          <CheckBox mnemonicParsing="false" />
+                                          <TextField fx:id="newOtherFacilityCS" onAction="#addFacility" promptText="Other" />
+                                       </children>
+                                    </HBox>
+                                 </content>
+                              </CustomMenuItem>
+                           </items>
+                        </MenuButton>
+                        <Button fx:id="campsiteSubmitButton" mnemonicParsing="false" onAction="#addCampsite" text="Submit">
+                           <VBox.margin>
+                              <Insets top="5.0" />
+                           </VBox.margin>
+                        </Button>
+                        <Label fx:id="emailWarning" text="Email address must be valid!" textFill="RED" visible="false">
+                           <font>
+                              <Font size="10.0" />
+                           </font>
+                           <VBox.margin>
+                              <Insets bottom="-4.0" top="-8.0" />
+                           </VBox.margin>
+                        </Label>
+                     </children>
+                  </VBox>
+               </content>
+               <padding>
+                  <Insets bottom="10.0" left="10.0" right="10.0" top="10.0" />
+               </padding>
+            </ScrollPane>
+            <VBox alignment="CENTER" spacing="5.0">
+               <children>
+                  <Label alignment="CENTER" prefWidth="115.0" text="Campsites" textAlignment="CENTER">
+                     <font>
+                        <Font name="System Bold" size="24.0" />
+                     </font>
+                  </Label>
+                  <TextField fx:id="searchBar" promptText="Search" />
+                  <ScrollPane fitToHeight="true" fitToWidth="true" style="-fx-region-background: 0,0,0,0;" VBox.vgrow="ALWAYS">
+                     <content>
+                        <TableView fx:id="campsitesTable" tableMenuButtonVisible="true">
+                          <columns>
+                              <TableColumn fx:id="csViewColumn" minWidth="50.0" prefWidth="-1.0" text="View" />
+                            <TableColumn fx:id="csNameColumn" minWidth="50.0" prefWidth="100.0" text="Name" />
+                            <TableColumn fx:id="csPhoneColumn" minWidth="50.0" prefWidth="75.0" text="Phone" />
+                              <TableColumn fx:id="csEmailColumn" minWidth="50.0" prefWidth="100.0" text="Email" />
+                              <TableColumn fx:id="csAddressColumn" minWidth="60.0" prefWidth="120.0" text="Address" />
+                              <TableColumn fx:id="csFacilitiesColumn" minWidth="60.0" prefWidth="160.0" text="Facilities" />
+                              <TableColumn fx:id="csRatingColumn" minWidth="50.0" prefWidth="-1.0" text="Rating" />
+                          </columns>
+                        </TableView>
+                     </content>
+                  </ScrollPane>
+               </children>
+               <padding>
+                  <Insets bottom="5.0" left="5.0" right="5.0" top="5.0" />
+               </padding>
+            </VBox>
+         </items>
+      </SplitPane>
+   </children>
+</VBox>

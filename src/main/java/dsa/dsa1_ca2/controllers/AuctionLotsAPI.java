@@ -1,10 +1,10 @@
-package dsa.dsa_ca2.controllers;
+package dsa.dsa1_ca2.controllers;
 
-import dsa.dsa_ca2.models.AuctionLot;
-import dsa.dsa_ca2.models.Bid;
-import dsa.dsa_ca2.utils.HashTable;
-import dsa.dsa_ca2.utils.LinkedList;
-import dsa.dsa_ca2.utils.Utilities;
+import dsa.dsa1_ca2.models.AuctionLot;
+import dsa.dsa1_ca2.models.Bid;
+import dsa.dsa1_ca2.utils.HashTable;
+import dsa.dsa1_ca2.utils.LinkedList;
+import dsa.dsa1_ca2.utils.Utilities;
 
 public class AuctionLotsAPI {
     private HashTable<AuctionLot> auctionLots = new HashTable<>(10);

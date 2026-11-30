@@ -1,7 +1,7 @@
-package dsa.dsa_ca2.models;
+package dsa.dsa1_ca2.models;
 
-import dsa.dsa_ca2.utils.HashTable;
-import dsa.dsa_ca2.utils.LinkedList;
+import dsa.dsa1_ca2.utils.HashTable;
+import dsa.dsa1_ca2.utils.LinkedList;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -136,9 +136,9 @@ public class AuctionLot implements Comparable<AuctionLot> {
     public int hashCode(){
         int sum = 0;
         for(int i=0; i<name.length()/2;i++){
-            sum+=name.charAt(i);
+            sum+=name.toLowerCase().charAt(i);
         }
-        return sum % 10;
+        return sum;
     }
 
     @Override

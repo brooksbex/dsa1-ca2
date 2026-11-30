@@ -1,4 +1,4 @@
-package dsa.dsa_ca2.utils;
+package dsa.dsa1_ca2.utils;
 
 import java.util.Comparator;
 
@@ -6,7 +6,7 @@ public class HashTable<T extends Comparable<T>> {
     private LinkedList<T>[] array;
 
     public HashTable(int size){
-        array = (LinkedList<T>[]) new Object[size];
+        array = new LinkedList[size];
         for(int i=0; i< array.length;i++){
             array[i] = new LinkedList<T>();
         }
@@ -21,22 +21,29 @@ public class HashTable<T extends Comparable<T>> {
     }
 
     public LinkedList<T> getList(T item){
-        return array[item.hashCode()];
+        if(array==null||array.length==0||item==null) return null;
+        return array[item.hashCode()%array.length];
     }
+
+    public void setList(int i, LinkedList<T> list){array[i]=list;}
+    public void setList(T item, LinkedList<T> list){
+        if(item==null) return;
+        array[item.hashCode()% array.length]=list;}
 
     public void setArray(LinkedList<T>[] array) {
         this.array = array;
     }
 
     // adds item to appropriate bucket based on hashcode
-    // & returns offset of new item from head of linked list at that location
+    // & returns offset of new item from head of linked list at that location, -1 if item is null
     public int add(T item){
-        return array[item.hashCode()].add(item).size()-1;
+        return item!=null ? array[item.hashCode()%array.length].add(item).size()-1 : -1;
     }
 
     // removes item & returns that item, null if nf
     public T remove(T item){
-        int hc = item.hashCode();
+        if(array==null||array.length==0||item==null) return null;
+        int hc = item.hashCode()%array.length;
         array[hc].quickSort(0, array[hc].size()-1);
         int idx = array[hc].binarySearch(item);
         return idx>=0 ? array[hc].delete(idx) : null;
@@ -44,6 +51,7 @@ public class HashTable<T extends Comparable<T>> {
 
     // quicksorts each separate chain using the provided comparator
     public void quickSort(Comparator<T> c){
+        if(c==null) return;
         for (int i = 0; i < array.length; i++) {
             array[i].quickSort(c, 0, array[i].size()-1);
         }
@@ -51,6 +59,7 @@ public class HashTable<T extends Comparable<T>> {
 
     // concatenates all items into one list & returns quicksorted "all" list
     public LinkedList<T> getAllQSorted(Comparator<T> c){
+        if(array==null||array.length==0||c==null) return null;
         LinkedList<T> list = getAll();
         return list.quickSort(c, 0, list.size()-1);
     }
@@ -61,18 +70,19 @@ public class HashTable<T extends Comparable<T>> {
 
     // concatenates all items into one list
     public LinkedList<T> getAll(){
-        if(array==null) return null;
-        LinkedList<T> list = array[0];
-        for(int i=1; i< array.length;i++){
-            list.add(array[i]);
+        if(array==null||array.length==0) return null;
+        LinkedList<T> list = new LinkedList<>();
+        for (LinkedList<T> ts : array) {
+            list.add(ts);
         }
         return list;
     }
 
-    // basic search
-    // returns offset from head of appropriate chain
+    // basic linear search
+    // returns offset from head of appropriate chain, -1 if nf
     public int find(T item){
-        int hc = item.hashCode();
+        if(array==null||array.length==0||item==null) return -1;
+        int hc = item.hashCode()%array.length;
         int i=0;
         for(T t : array[hc]){
             if(t.equals(item)) return i;

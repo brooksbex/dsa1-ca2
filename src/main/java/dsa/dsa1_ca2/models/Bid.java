@@ -1,4 +1,4 @@
-package dsa.dsa_ca2.models;
+package dsa.dsa1_ca2.models;
 
 import java.time.LocalDateTime;
 
@@ -63,7 +63,7 @@ public class Bid implements Comparable<Bid>{
 
     @Override
     public int hashCode(){
-        return id % 10;
+        return id;
     }
 
     @Override

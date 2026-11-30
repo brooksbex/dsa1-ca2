@@ -1,4 +1,4 @@
-package dsa.dsa_ca2.utils;
+package dsa.dsa1_ca2.utils;
 
 // used exclusively for converting
 import javafx.collections.FXCollections;
@@ -89,12 +89,19 @@ public class LinkedList<T extends Comparable<T>> implements Iterable<T> {
             return this;
     }
 
+//    public LinkedList<T> add(LinkedList<T> list){
+//        if(list.size!=0 && list.head!=null){
+//            tail.setNext(list.head);
+//            list.head.setPrev(tail);
+//            tail=list.tail;
+//            adjustSize(list.size);
+//        }
+//        return this;
+//    }
+
     public LinkedList<T> add(LinkedList<T> list){
-        if(list.size!=0 && list.head!=null){
-            tail.setNext(list.head);
-            list.head.setPrev(tail);
-            tail=list.tail;
-            adjustSize(list.size);
+        for(T t : list){
+            add(t);
         }
         return this;
     }
@@ -180,7 +187,7 @@ public class LinkedList<T extends Comparable<T>> implements Iterable<T> {
         Node<T> tmp = reversed ? tail : head;
         int i = 0;
         if(reversed){
-            i = size;
+            i = size-1;
             while(i>position && tmp.getPrev()!=null){
                 tmp = tmp.getPrev();
                 i--;
@@ -196,7 +203,7 @@ public class LinkedList<T extends Comparable<T>> implements Iterable<T> {
     }
 
     // returns offset from head of first occurrence of item in list, -1 if not found
-    public int find(T item){
+    public int findIgnoreCase(T item){
         if(head==null) return -1;
         CIterator<T> it = new CIterator<T>(head);
         int i = 0;
@@ -205,6 +212,17 @@ public class LinkedList<T extends Comparable<T>> implements Iterable<T> {
             if(item instanceof String && tmp instanceof String){
                 if(((String) item).equalsIgnoreCase((String) tmp)) return i;
             } else if(tmp.equals(item)){return i;}
+            i++;
+        }
+        return -1;
+    }
+
+    public int find(T item){
+        if(head==null) return -1;
+        CIterator<T> it = new CIterator<T>(head);
+        int i = 0;
+        while(it.hasNext()){
+            if(it.next().equals(item)){return i;}
             i++;
         }
         return -1;
@@ -279,6 +297,7 @@ public class LinkedList<T extends Comparable<T>> implements Iterable<T> {
     // likely to fail if list has not been sorted prior to calling or if equals() has not been overridden
     public int binarySearch(Comparator<T> c, T item){
         int low=0, high=size-1, mid;
+        if(size==0) return Integer.MIN_VALUE;
 
         do{
             mid=(high+low)/2;
