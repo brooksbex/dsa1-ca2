@@ -6,6 +6,7 @@ import dsa.dsa1_ca2.utils.Utilities;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.Comparator;
 
 public class AuctionLot implements Comparable<AuctionLot> {
     private String name;
@@ -115,6 +116,8 @@ public class AuctionLot implements Comparable<AuctionLot> {
 
     public LinkedList<Bid> getBidsList(){return bids.getAll();}
 
+    public LinkedList<Bid> getBidsList(Comparator<Bid> c){return bids.getAllQSorted(c);}
+
     public void sortBidsDefault(){bids.quickSort(Comparable::compareTo);}
 
     public Bid getHighestBid(){
@@ -123,6 +126,10 @@ public class AuctionLot implements Comparable<AuctionLot> {
 
     public void setBids(HashTable<Bid> bids) {
         this.bids = bids;
+    }
+
+    public int addBid(Bid bid){
+        return bids.prepend(bid);
     }
 
     public boolean matchFilter(LinkedList<String> types, double minBid, double maxBid, LocalDate minDoO, LocalDate maxDoO, boolean sold, boolean unsold){

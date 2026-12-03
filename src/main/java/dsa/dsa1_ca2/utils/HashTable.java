@@ -1,5 +1,7 @@
 package dsa.dsa1_ca2.utils;
 
+import javafx.util.Callback;
+
 import java.util.Comparator;
 
 public class HashTable<T extends Comparable<T>> {
@@ -43,6 +45,14 @@ public class HashTable<T extends Comparable<T>> {
         if(item!=null){
             itemCount++;
             return array[item.hashCode()%array.length].add(item).size()-1;
+        }
+        return -1;
+    }
+
+    public int prepend(T item){
+        if(item!=null){
+            itemCount++;
+            return array[item.hashCode()%array.length].prepend(item);
         }
         return -1;
     }
