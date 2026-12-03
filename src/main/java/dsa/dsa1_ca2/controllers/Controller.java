@@ -24,13 +24,13 @@ import java.io.ObjectOutputStream;
 import java.util.Iterator;
 import java.util.Optional;
 
-import static dsa.dsa1_ca2.models.DataStorage.auctionLotsAPI;
-import static dsa.dsa1_ca2.models.DataStorage.biddersAPI;
+import static dsa.dsa1_ca2.models.DataStorage.*;
 
 public abstract class Controller {
     private final int MAX_NAME_LENGTH = 40;
     private final int MAX_DESCRIPTION_LENGTH = 150;
     private final int MAX_EMAIL_LENGTH = 25;
+    View view;
 
     // FXML components
     // menu bar components (shared name across scenes)
@@ -41,6 +41,8 @@ public abstract class Controller {
     MenuItem menuOpen;
     @FXML
     MenuItem menuReset;
+    @FXML
+    Menu menuBack;
 
     // view submenu
     @FXML
@@ -63,7 +65,7 @@ public abstract class Controller {
         Object source = event.getSource();
         String fileName = source == menuLots ? "lots-list-view.fxml" : source == menuBidders ? "bidders-list-view.fxml" : "";
         if(fileName.isBlank()) return;
-
+        lastView=view;
         HelloApplication.switchView(fileName);
     }
 
@@ -121,6 +123,16 @@ public abstract class Controller {
         initView();
     }
 
+    public void back(ActionEvent event){
+        if(lastView==null) return;
+
+        switch(lastView.page){
+            case LOT_LIST, BIDDER_LIST: HelloApplication.switchView(lastView.path);
+            case LOT_DETAILS: HelloApplication.switchView(lastView.path, (AuctionLot) lastView.getData());
+            case BIDDER_DETAILS: HelloApplication.switchView(lastView.path, (Bidder) lastView.getData());
+        }
+    }
+
     public abstract void initView();
 
     public abstract void initView(AuctionLot lot);
@@ -173,20 +185,19 @@ public abstract class Controller {
             case "newLotName", "newBidderName", "newName":
                 if (source.getText().length() > MAX_NAME_LENGTH) source.deletePreviousChar();
                 return;
-            case "newLotDescription", "newDescription":
+            case "newLotDescription", "newDescription", "newBidderAddress":
                 if (source.getText().length() > MAX_DESCRIPTION_LENGTH) source.deletePreviousChar();
                 return;
             case "newBidderEmail":
                 if(source.getText().length() > MAX_EMAIL_LENGTH) source.deletePreviousChar();
-                return;
-            default:
-                throw new IllegalStateException("Unexpected value: " + source.getId());
         }
     }
 
     public void verifyEmail(InputEvent event){
         TextField source = (TextField) event.getSource();
-        formSubmitWarning.setVisible(!Utilities.isEmail(source.getText()));
+        boolean isEmail = Utilities.isEmail(source.getText());
+        if(!isEmail) formSubmitWarning.setText("Email address must be valid!");
+        formSubmitWarning.setVisible(isEmail);
     }
 
     public void verifyPhone(InputEvent event) {

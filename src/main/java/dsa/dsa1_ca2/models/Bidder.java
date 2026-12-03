@@ -54,6 +54,10 @@ public class Bidder implements Comparable<Bidder>{
         this.email = email;
     }
 
+    public boolean partialMatch(String s){
+        return name.toLowerCase().contains(s.toLowerCase()) || email.toLowerCase().contains(s.toLowerCase()) || address.toLowerCase().contains(s.toLowerCase());
+    }
+
     @Override
     public int compareTo(Bidder o) {
         return this.name.compareTo(o.name);

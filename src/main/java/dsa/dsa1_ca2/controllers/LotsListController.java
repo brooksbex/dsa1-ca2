@@ -1,7 +1,10 @@
 package dsa.dsa1_ca2.controllers;
 
+import dsa.dsa1_ca2.HelloApplication;
 import dsa.dsa1_ca2.models.AuctionLot;
 import dsa.dsa1_ca2.models.Bidder;
+import dsa.dsa1_ca2.models.DataStorage;
+import dsa.dsa1_ca2.models.View;
 import dsa.dsa1_ca2.utils.LinkedList;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.property.SimpleStringProperty;
@@ -9,6 +12,7 @@ import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import javafx.scene.image.Image;
+import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.HBox;
 import javafx.scene.shape.FillRule;
 import javafx.scene.shape.SVGPath;
@@ -75,6 +79,9 @@ public class LotsListController extends Controller {
 
     @Override
     public void initView() {
+        view = new View(View.Page.LOT_LIST, null);
+        clearForm(new ActionEvent());
+
         // init spinner(s)
         newLotPrice.setValueFactory(new SpinnerValueFactory.DoubleSpinnerValueFactory(0.0, 999999.99, 0, 50));
 
@@ -167,10 +174,8 @@ public class LotsListController extends Controller {
         if(newLotType.getValue()==null || newLotType.getValue().equalsIgnoreCase("select lot type")) errors.add("Type");
         if(newLotDateOfOrigin.getValue()==null || LocalDate.now().isBefore(newLotDateOfOrigin.getValue())) errors.add("Date of Origin");
         if(newLotDescription.getText()==null || newLotDescription.getText().isBlank()) errors.add("Description");
-        if(errors.size()>0){
-            formSubmitWarning.setText("Form could not be submitted because the following fields are empty or invalid: " + errors.toString());
-            formSubmitWarning.setVisible(true);
-        }
+        formSubmitWarning.setText("Form could not be submitted because the following fields are empty or invalid: " + errors.toString());
+        formSubmitWarning.setVisible(errors.size()>0);
         return errors.size()==0;
     }
 
@@ -180,5 +185,13 @@ public class LotsListController extends Controller {
         auctionLotsAPI.addLot(new AuctionLot(newLotName.getText().trim(), newLotDescription.getText().trim(), newLotType.getValue(), "", newLotDateOfOrigin.getValue(), newLotPrice.getValue()));
         clearForm(event);
         initView();
+    }
+
+    public void selectLot(MouseEvent event){
+        AuctionLot lot = lotsTable.getSelectionModel().getSelectedItem();
+        if(lot!=null) {
+            DataStorage.lastView=view;
+            HelloApplication.switchView("lot-details-view.fxml", lot);
+        }
     }
 }

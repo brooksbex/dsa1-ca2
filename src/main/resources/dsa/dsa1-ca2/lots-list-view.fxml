@@ -28,6 +28,11 @@
    <children>
       <MenuBar>
          <menus>
+            <Menu fx:id="menuBack" mnemonicParsing="false" onAction="#back">
+               <graphic>
+                  <SVGPath content="M10.5303 5.46967C10.8232 5.76256 10.8232 6.23744 10.5303 6.53033L5.81066 11.25H20C20.4142 11.25 20.75 11.5858 20.75 12C20.75 12.4142 20.4142 12.75 20 12.75H5.81066L10.5303 17.4697C10.8232 17.7626 10.8232 18.2374 10.5303 18.5303C10.2374 18.8232 9.76256 18.8232 9.46967 18.5303L3.46967 12.5303C3.17678 12.2374 3.17678 11.7626 3.46967 11.4697L9.46967 5.46967C9.76256 5.17678 10.2374 5.17678 10.5303 5.46967Z" />
+               </graphic>
+            </Menu>
             <Menu mnemonicParsing="false" text="File">
                <items>
                   <MenuItem fx:id="menuSave" onAction="#save" text="Save">
@@ -70,7 +75,7 @@
                            </VBox.margin>
                         </Label>
                         <TextField fx:id="newLotName" onKeyTyped="#verifyLength" promptText="Name" />
-                        <TextField fx:id="newLotImgURL" layoutX="10.0" layoutY="27.0" onKeyTyped="#verifyPhone" promptText="Image URL" />
+                        <TextField fx:id="newLotImgURL" layoutX="10.0" layoutY="27.0" promptText="Image URL" />
                         <ChoiceBox fx:id="newLotType" prefHeight="25.0" prefWidth="300.0" />
                         <DatePicker fx:id="newLotDateOfOrigin" editable="true" prefHeight="25.0" prefWidth="287.0" promptText="Date of Origin" />
                         <HBox alignment="CENTER" spacing="10.0">
@@ -79,7 +84,7 @@
                               <Spinner fx:id="newLotPrice" prefHeight="25.0" prefWidth="210.0" />
                            </children>
                         </HBox>
-                        <TextArea fx:id="newLotDescription" prefHeight="100.0" prefWidth="200.0" promptText="Description" wrapText="true" />
+                        <TextArea fx:id="newLotDescription" onKeyTyped="#verifyLength" prefHeight="100.0" prefWidth="200.0" promptText="Description" wrapText="true" />
                         <Button fx:id="lotSubmitButton" mnemonicParsing="false" onAction="#addLot" text="Submit">
                            <VBox.margin>
                               <Insets top="5.0" />
@@ -168,7 +173,7 @@
                   </HBox>
                   <ScrollPane fitToHeight="true" fitToWidth="true" style="-fx-region-background: 0,0,0,0;" VBox.vgrow="ALWAYS">
                      <content>
-                        <TableView fx:id="lotsTable" tableMenuButtonVisible="true">
+                        <TableView fx:id="lotsTable" onMouseClicked="#selectLot" tableMenuButtonVisible="true">
                            <columns>
                               <TableColumn fx:id="lotStatusColumn" editable="false" prefWidth="41.555543541908264" sortable="false" text="Status" />
                               <TableColumn fx:id="lotImgColumn" editable="false" prefWidth="91.11114883422852" sortable="false" />

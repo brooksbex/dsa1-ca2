@@ -1,4 +1,122 @@
 package dsa.dsa1_ca2.controllers;
 
-public class BiddersListController {
+import dsa.dsa1_ca2.HelloApplication;
+import dsa.dsa1_ca2.models.AuctionLot;
+import dsa.dsa1_ca2.models.Bidder;
+import dsa.dsa1_ca2.models.View;
+import dsa.dsa1_ca2.utils.LinkedList;
+import dsa.dsa1_ca2.utils.Utilities;
+import javafx.beans.property.SimpleStringProperty;
+import javafx.event.ActionEvent;
+import javafx.fxml.FXML;
+import javafx.scene.control.*;
+import javafx.scene.input.MouseEvent;
+
+import static dsa.dsa1_ca2.models.DataStorage.*;
+
+public class BiddersListController extends Controller {
+    // FXML Components
+    // Add bidder form
+    @FXML
+    private TextField newBidderName;
+    @FXML
+    private TextField newBidderPhone;
+    @FXML
+    private TextField newBidderEmail;
+    @FXML
+    private TextField newBidderAddress;
+    @FXML
+    private Button bidderSubmitButton;
+
+    // sorting
+    @FXML
+    private MenuButton bidderSortMenu;
+
+    // tableview
+    @FXML
+    private TableView<Bidder> biddersTable;
+    @FXML
+    private TableColumn<Bidder, String> bidderNameColumn;
+    @FXML
+    private TableColumn<Bidder, String> bidderPhoneColumn;
+    @FXML
+    private TableColumn<Bidder, String> bidderEmailColumn;
+    @FXML
+    private TableColumn<Bidder, String> bidderAddressColumn;
+
+    @Override
+    public void initView() {
+        view = new View(View.Page.BIDDER_LIST, null);
+        clearForm(new ActionEvent());
+
+        // set cell value factories
+        bidderNameColumn.setCellValueFactory(d -> new SimpleStringProperty(d.getValue().getName()));
+        bidderPhoneColumn.setCellValueFactory(d-> new SimpleStringProperty(d.getValue().getPhone()));
+        bidderEmailColumn.setCellValueFactory(d-> new SimpleStringProperty(d.getValue().getEmail()));
+        bidderAddressColumn.setCellValueFactory(d-> new SimpleStringProperty(d.getValue().getAddress()));
+
+        // search
+        LinkedList<Bidder> bidders = biddersAPI.getBiddersList();
+        String term = searchBar.getText();
+        if(term!=null && !term.isBlank()){
+            Bidder exact = biddersAPI.findBidder(term);
+            bidders = biddersAPI.search(exact, new LinkedList<>(), term);
+            bidders.prepend(exact);
+        }
+
+        // TO DO -- handle sorting
+
+        // init table
+        biddersTable.setItems(bidders.customListToObservable());
+        biddersTable.setPlaceholder(new Label(biddersAPI.getBidders().getItemCount()==0 ? "There are no bidders in the system" : "None of the bidders in the system match the search term"));
+    }
+
+    // not used
+    @Override
+    public void initView(AuctionLot lot) {
+        initView();
+    }
+
+    @Override
+    public void initView(Bidder bidder) {
+        initView();
+    }
+
+    public void addBidder(ActionEvent event){
+        if(!verifyForm(event)) return;
+
+        biddersAPI.addBidder(new Bidder(newBidderName.getText(), newBidderAddress.getText(), newBidderPhone.getText(), newBidderEmail.getText()));
+        clearForm(event);
+        initView();
+    }
+
+    public void selectBidder(MouseEvent event){
+        Bidder b = biddersTable.getSelectionModel().getSelectedItem();
+        if(b!=null){
+            lastView=view;
+            HelloApplication.switchView("bidder-details-view.fxml", b);
+        }
+    }
+
+    @Override
+    public boolean verifyForm(ActionEvent event){
+        LinkedList<String> errors = new LinkedList<>();
+        if(newBidderName.getText()==null || newBidderName.getText().isBlank()) errors.add("Name");
+        if(newBidderPhone.getText()==null || newBidderPhone.getText().isBlank() || !Utilities.isAllDigits(newBidderPhone.getText())) errors.add("Phone number");
+        if(newBidderEmail.getText()==null || newBidderEmail.getText().isBlank() || !Utilities.isEmail(newBidderEmail.getText())) errors.add("Email address");
+        if(newBidderAddress.getText()==null || newBidderEmail.getText().isBlank()) errors.add("Address");
+        formSubmitWarning.setText("Form could not be submitted because the following fields are empty or invalid: " + errors.toString());
+        formSubmitWarning.setVisible(errors.size()>0);
+        return errors.size()==0;
+    }
+
+    @Override
+    public void clearForm(ActionEvent event){
+        newBidderName.clear();
+        newBidderPhone.clear();
+        newBidderEmail.clear();
+        newBidderAddress.clear();
+        formSubmitWarning.setVisible(false);
+        formSubmitWarning.setText("Form could not be submitted because the following fields are empty or invalid: ");
+    }
 }

@@ -6,6 +6,7 @@ import dsa.dsa1_ca2.controllers.BiddersAPI;
 public class DataStorage {
     public static AuctionLotsAPI auctionLotsAPI = new AuctionLotsAPI();
     public static BiddersAPI biddersAPI = new BiddersAPI();
+    public static View lastView;
     public AuctionLotsAPI savedLots;
     public BiddersAPI savedBidders;
 
