@@ -4,6 +4,7 @@ import java.util.Comparator;
 
 public class HashTable<T extends Comparable<T>> {
     private LinkedList<T>[] array;
+    private int itemCount = 0;
 
     public HashTable(int size){
         array = new LinkedList[size];
@@ -11,6 +12,8 @@ public class HashTable<T extends Comparable<T>> {
             array[i] = new LinkedList<T>();
         }
     }
+
+    public int getItemCount(){return itemCount;}
 
     public LinkedList<T>[] getArray() {
         return array;
@@ -37,7 +40,11 @@ public class HashTable<T extends Comparable<T>> {
     // adds item to appropriate bucket based on hashcode
     // & returns offset of new item from head of linked list at that location, -1 if item is null
     public int add(T item){
-        return item!=null ? array[item.hashCode()%array.length].add(item).size()-1 : -1;
+        if(item!=null){
+            itemCount++;
+            return array[item.hashCode()%array.length].add(item).size()-1;
+        }
+        return -1;
     }
 
     // removes item & returns that item, null if nf
@@ -46,7 +53,11 @@ public class HashTable<T extends Comparable<T>> {
         int hc = item.hashCode()%array.length;
         array[hc].quickSort(0, array[hc].size()-1);
         int idx = array[hc].binarySearch(item);
-        return idx>=0 ? array[hc].delete(idx) : null;
+        if(idx>=0){
+            itemCount--;
+            return array[hc].delete(idx);
+        }
+        return null;
     }
 
     // quicksorts each separate chain using the provided comparator
@@ -89,5 +100,12 @@ public class HashTable<T extends Comparable<T>> {
             i++;
         }
         return -1;
+    }
+
+    // returns offset from head of appropriate chain (or the negative of where it would be, if nf)
+    public int binarySearch(T item){
+        if(array==null||array.length==0||item==null) return -1;
+        int hc = item.hashCode()%array.length;
+        return array[hc].binarySearch(item);
     }
 }

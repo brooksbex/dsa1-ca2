@@ -6,44 +6,22 @@ import dsa.dsa1_ca2.utils.HashTable;
 import dsa.dsa1_ca2.utils.LinkedList;
 import dsa.dsa1_ca2.utils.Utilities;
 
+import java.time.LocalDate;
+
 public class AuctionLotsAPI {
     private HashTable<AuctionLot> auctionLots = new HashTable<>(10);
     private LinkedList<String> lotTypes = new LinkedList<>();
-    private int nextBidID = 1;
-    private int nextLotID = 1;
 
     // Constructor
     public AuctionLotsAPI(){
         defaultLotTypes();
     }
 
+    public AuctionLotsAPI(LinkedList<String> lotTypes){
+        setLotTypes(lotTypes);
+    }
+
     // Getters & Setters
-    public int getNextBidID(){
-        return nextBidID++;
-    }
-
-    public int getNextLotID(){return nextLotID++;}
-
-    public void decrementBidID(){
-        nextBidID--;
-    }
-
-    public void decrementLotID(){nextLotID--;}
-
-    public void setNextBidID(){
-        LinkedList<Bid> bids = getAllBids();
-        if(bids==null) return;
-        for(Bid bid : bids){
-            if(bid.getID()>=nextBidID) nextBidID=1+bid.getID();
-        }
-    }
-
-    public void setNextLotID(){
-            for (AuctionLot lot : auctionLots.getAll()) {
-                if(lot.getID()>=nextLotID) nextLotID=1+lot.getID();
-            }
-    }
-
     public HashTable<AuctionLot> getAuctionLots() {
         return auctionLots;
     }
@@ -78,17 +56,15 @@ public class AuctionLotsAPI {
     }
 
     // returns list of bids associated with a specific bidder
-    public LinkedList<Bid> getBids(int bidderID){
+    public LinkedList<Bid> getBids(String bidder){
         LinkedList<Bid> bids = new LinkedList<>();
         for(Bid bid : getAllBids()){
-            if(bidderID==bid.getBidderID()) bids.add(bid);
+            if(bidder.equalsIgnoreCase(bid.getBidder())) bids.add(bid);
         }
         return bids;
     }
 
     public void reset(){
-        nextLotID=1;
-        nextBidID=1;
         auctionLots=new HashTable<>(10);
         // TO DO -- ADD MORE DEFAULT LOT TYPES
         defaultLotTypes();
@@ -100,15 +76,52 @@ public class AuctionLotsAPI {
 
     public AuctionLot removeLot(AuctionLot lot){return auctionLots.remove(lot);}
 
-    public AuctionLot findLot(int id){
-        LinkedList<AuctionLot> lots = auctionLots.getAllQSorted();
-        int idx = lots.binarySearch(new AuctionLot(id));
-        return idx>=0 ? lots.get(idx) : null;
-    }
-
+    // exact matches only, uses binary search
     public AuctionLot findLot(String name){
         AuctionLot lot = new AuctionLot(name);
-        int idx = auctionLots.find(lot);
+        int idx = auctionLots.binarySearch(lot);
         return idx>=0 ? auctionLots.getList(lot).get(idx) : null;
     }
+
+    // partial matches in name, type, & description (req. linear search)
+    // searches full dataset
+    public LinkedList<AuctionLot> search(LinkedList<AuctionLot> exclude, String term){
+        return search(exclude, auctionLots.getAll(), term);
+    }
+
+    // searches a sublist (e.g., a filtered list)
+    // intended to be used in tandem w/ binary search so you could insert the exact match at the head & not have it duplicated in the partial matches
+    public LinkedList<AuctionLot> search(LinkedList<AuctionLot> exclude, LinkedList<AuctionLot> list, String term){
+        term = term.toLowerCase();
+        LinkedList<AuctionLot> lots = new LinkedList<>();
+        for(AuctionLot lot : list){
+            if(lot.partialMatch(term) && !exclude.contains(lot)) lots.add(lot);
+        }
+        return lots;
+    }
+
+    public LinkedList<AuctionLot> search(AuctionLot exclude, LinkedList<AuctionLot> list, String term){
+        term = term.toLowerCase();
+        LinkedList<AuctionLot> lots = new LinkedList<>();
+        for(AuctionLot lot : list){
+            if(lot.partialMatch(term) && !lot.equals(exclude)) lots.add(lot);
+        }
+        return lots;
+    }
+
+    // filters all auction lots
+    public LinkedList<AuctionLot> filterLots(LinkedList<String> types, double minBid, double maxBid, LocalDate minDoO, LocalDate maxDoO, boolean sold, boolean unsold){
+        return filterLots(auctionLots.getAll(), types, minBid, maxBid, minDoO, maxDoO, sold, unsold);
+    }
+
+    // filters a select list of auction lots
+    public LinkedList<AuctionLot> filterLots(LinkedList<AuctionLot> auctionLots, LinkedList<String> types, double minBid, double maxBid, LocalDate minDoO, LocalDate maxDoO, boolean sold, boolean unsold){
+        LinkedList<AuctionLot> lots = new LinkedList<>();
+        for(AuctionLot lot : auctionLots){
+            if(lot.matchFilter(types, minBid, maxBid, minDoO, maxDoO, sold, unsold)) lots.add(lot);
+        }
+        return lots;
+    }
+
+    // TO DO: ADD SORT METHODS (?) or handle directly in controller?
 }

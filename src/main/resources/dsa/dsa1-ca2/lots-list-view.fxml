@@ -3,23 +3,28 @@
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.CheckBox?>
+<?import javafx.scene.control.ChoiceBox?>
 <?import javafx.scene.control.CustomMenuItem?>
+<?import javafx.scene.control.DatePicker?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.Menu?>
 <?import javafx.scene.control.MenuBar?>
 <?import javafx.scene.control.MenuButton?>
 <?import javafx.scene.control.MenuItem?>
 <?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.Spinner?>
 <?import javafx.scene.control.SplitPane?>
 <?import javafx.scene.control.TableColumn?>
 <?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextArea?>
 <?import javafx.scene.control.TextField?>
 <?import javafx.scene.input.KeyCodeCombination?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
+<?import javafx.scene.shape.SVGPath?>
 <?import javafx.scene.text.Font?>
 
-<VBox prefHeight="600.0" prefWidth="1000.0" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="dsa.controllers.CampsitesViewController">
+<VBox prefHeight="600.0" prefWidth="1000.0" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="dsa.dsa1_ca2.controllers.LotsListController">
    <children>
       <MenuBar>
          <menus>
@@ -44,9 +49,8 @@
             </Menu>
             <Menu mnemonicParsing="false" text="View">
                <items>
-                  <MenuItem fx:id="menuCampsites" onAction="#switchView" text="Campsites" />
-                  <MenuItem fx:id="menuGuests" onAction="#switchView" text="Guests" />
-                  <MenuItem fx:id="menuBookings" onAction="#switchView" text="Bookings" />
+                  <MenuItem fx:id="menuLots" onAction="#switchView" text="Auction Lots" />
+                  <MenuItem fx:id="menuBidders" onAction="#switchView" text="Bidders" />
                </items>
             </Menu>
          </menus>
@@ -57,7 +61,7 @@
                <content>
                   <VBox alignment="CENTER" spacing="8.0">
                      <children>
-                        <Label alignment="CENTER" text="Add a New Campsite">
+                        <Label alignment="CENTER" text="Add a New Auction Lot">
                            <font>
                               <Font name="System Bold" size="18.0" />
                            </font>
@@ -65,30 +69,23 @@
                               <Insets bottom="5.0" />
                            </VBox.margin>
                         </Label>
-                        <TextField fx:id="newCSName" onKeyTyped="#verifyLength" promptText="Name" />
-                        <TextField fx:id="newCSPhone" layoutX="10.0" layoutY="27.0" onKeyTyped="#verifyPhone" promptText="Phone" />
-                        <TextField fx:id="newCSEmail" layoutX="10.0" layoutY="53.0" onKeyTyped="#verifyEmail" promptText="Email" />
-                        <TextField fx:id="newCSAddress" layoutX="10.0" layoutY="78.0" onKeyTyped="#verifyLength" promptText="Address" />
-                        <MenuButton fx:id="csFacilitiesSelection" mnemonicParsing="false" prefHeight="25.0" prefWidth="231.0" text="Campsite Facilities">
-                           <items>
-                              <CustomMenuItem fx:id="otherFacilityMenuItemCS" hideOnClick="false" mnemonicParsing="false" text="Other">
-                                 <content>
-                                    <HBox alignment="CENTER_LEFT" fillHeight="false" spacing="5.0">
-                                       <children>
-                                          <CheckBox mnemonicParsing="false" />
-                                          <TextField fx:id="newOtherFacilityCS" onAction="#addFacility" promptText="Other" />
-                                       </children>
-                                    </HBox>
-                                 </content>
-                              </CustomMenuItem>
-                           </items>
-                        </MenuButton>
-                        <Button fx:id="campsiteSubmitButton" mnemonicParsing="false" onAction="#addCampsite" text="Submit">
+                        <TextField fx:id="newLotName" onKeyTyped="#verifyLength" promptText="Name" />
+                        <TextField fx:id="newLotImgURL" layoutX="10.0" layoutY="27.0" onKeyTyped="#verifyPhone" promptText="Image URL" />
+                        <ChoiceBox fx:id="newLotType" prefHeight="25.0" prefWidth="300.0" />
+                        <DatePicker fx:id="newLotDateOfOrigin" editable="true" prefHeight="25.0" prefWidth="287.0" promptText="Date of Origin" />
+                        <HBox alignment="CENTER" spacing="10.0">
+                           <children>
+                              <Label text="Asking Price:" />
+                              <Spinner fx:id="newLotPrice" prefHeight="25.0" prefWidth="210.0" />
+                           </children>
+                        </HBox>
+                        <TextArea fx:id="newLotDescription" prefHeight="100.0" prefWidth="200.0" promptText="Description" wrapText="true" />
+                        <Button fx:id="lotSubmitButton" mnemonicParsing="false" onAction="#addLot" text="Submit">
                            <VBox.margin>
                               <Insets top="5.0" />
                            </VBox.margin>
                         </Button>
-                        <Label fx:id="emailWarning" text="Email address must be valid!" textFill="RED" visible="false">
+                        <Label fx:id="formSubmitWarning" text="Fields must be valid!" textFill="RED" visible="false">
                            <font>
                               <Font size="10.0" />
                            </font>
@@ -105,24 +102,82 @@
             </ScrollPane>
             <VBox alignment="CENTER" spacing="5.0">
                <children>
-                  <Label alignment="CENTER" prefWidth="115.0" text="Campsites" textAlignment="CENTER">
+                  <Label alignment="CENTER" prefHeight="35.0" prefWidth="160.0" text="Auction Lots" textAlignment="CENTER">
                      <font>
                         <Font name="System Bold" size="24.0" />
                      </font>
                   </Label>
-                  <TextField fx:id="searchBar" promptText="Search" />
+                  <HBox alignment="CENTER" spacing="10.0">
+                     <children>
+                        <TextField fx:id="searchBar" prefHeight="28.0" promptText="Search" HBox.hgrow="ALWAYS" />
+                        <MenuButton mnemonicParsing="false" prefHeight="28.0">
+                           <items>
+                              <Menu fx:id="typeFilterMenu" mnemonicParsing="false" text="Type" />
+                              <CustomMenuItem hideOnClick="false" mnemonicParsing="false" text="DateRange">
+                                 <content>
+                                    <HBox fillHeight="false" prefWidth="200.0" spacing="10.0">
+                                       <children>
+                                          <DatePicker fx:id="minDateFilter" editable="true" promptText="Min. Date" />
+                                          <DatePicker fx:id="maxDateFilter" editable="true" layoutX="10.0" layoutY="10.0" promptText="Max Date" />
+                                       </children>
+                                    </HBox>
+                                 </content>
+                              </CustomMenuItem>
+                              <CustomMenuItem hideOnClick="false" mnemonicParsing="false" text="BidRange">
+                                 <content>
+                                    <HBox fx:id="bidRangeFilterBox" fillHeight="false" prefWidth="200.0" spacing="5.0">
+                                       <children>
+                                          <Label text="Bid: €" />
+                                       </children>
+                                    </HBox>
+                                 </content>
+                              </CustomMenuItem>
+                              <CustomMenuItem hideOnClick="false" mnemonicParsing="false" text="SoldCB">
+                                <content>
+                                  <CheckBox fx:id="soldFilterCB" text="Sold" />
+                                </content>
+                              </CustomMenuItem>
+                              <CustomMenuItem hideOnClick="false" mnemonicParsing="false" text="UnsoldCB">
+                                 <content>
+                                    <CheckBox fx:id="unsoldFilterCB" text="Unsold" />
+                                 </content>
+                              </CustomMenuItem>
+                           </items>
+                           <graphic>
+                              <SVGPath content="M3 7C3 6.44772 3.44772 6 4 6H20C20.5523 6 21 6.44772 21 7C21 7.55228 20.5523 8 20 8H4C3.44772 8 3 7.55228 3 7ZM6 12C6 11.4477 6.44772 11 7 11H17C17.5523 11 18 11.4477 18 12C18 12.5523 17.5523 13 17 13H7C6.44772 13 6 12.5523 6 12ZM9 17C9 16.4477 9.44772 16 10 16H14C14.5523 16 15 16.4477 15 17C15 17.5523 14.5523 18 14 18H10C9.44772 18 9 17.5523 9 17Z" fill="#000000aa" fillRule="EVEN_ODD" />
+                           </graphic>
+                        </MenuButton>
+                        <MenuButton fx:id="lotSortMenu" mnemonicParsing="false" prefHeight="28.0">
+                          <items>
+                              <CustomMenuItem hideOnClick="false" mnemonicParsing="false" text="Asc/Desc">
+                                <content>
+                                  <CheckBox fx:id="isDescCB" text="Desc" />
+                                </content>
+                              </CustomMenuItem>
+                            <MenuItem mnemonicParsing="false" text="Name" />
+                            <MenuItem mnemonicParsing="false" text="Year" />
+                              <MenuItem mnemonicParsing="false" text="Type" />
+                              <MenuItem mnemonicParsing="false" text="Highest Bid" />
+                              <MenuItem mnemonicParsing="false" text="Guide Price" />
+                          </items>
+                           <graphic>
+                              <SVGPath content="M16.0686 15H7.9313C7.32548 15 7.02257 15 6.88231 15.1198C6.76061 15.2238 6.69602 15.3797 6.70858 15.5393C6.72305 15.7232 6.93724 15.9374 7.36561 16.3657L11.4342 20.4344C11.6323 20.6324 11.7313 20.7314 11.8454 20.7685C11.9458 20.8011 12.054 20.8011 12.1544 20.7685C12.2686 20.7314 12.3676 20.6324 12.5656 20.4344L16.6342 16.3657C17.0626 15.9374 17.2768 15.7232 17.2913 15.5393C17.3038 15.3797 17.2392 15.2238 17.1175 15.1198C16.9773 15 16.6744 15 16.0686 15Z M7.9313 9.00005H16.0686C16.6744 9.00005 16.9773 9.00005 17.1175 8.88025C17.2393 8.7763 17.3038 8.62038 17.2913 8.46082C17.2768 8.27693 17.0626 8.06274 16.6342 7.63436L12.5656 3.56573C12.3676 3.36772 12.2686 3.26872 12.1544 3.23163C12.054 3.199 11.9458 3.199 11.8454 3.23163C11.7313 3.26872 11.6323 3.36772 11.4342 3.56573L7.36561 7.63436C6.93724 8.06273 6.72305 8.27693 6.70858 8.46082C6.69602 8.62038 6.76061 8.7763 6.88231 8.88025C7.02257 9.00005 7.32548 9.00005 7.9313 9.00005Z" fill="#000000aa" />
+                           </graphic>
+                        </MenuButton>
+                     </children>
+                  </HBox>
                   <ScrollPane fitToHeight="true" fitToWidth="true" style="-fx-region-background: 0,0,0,0;" VBox.vgrow="ALWAYS">
                      <content>
-                        <TableView fx:id="campsitesTable" tableMenuButtonVisible="true">
-                          <columns>
-                              <TableColumn fx:id="csViewColumn" minWidth="50.0" prefWidth="-1.0" text="View" />
-                            <TableColumn fx:id="csNameColumn" minWidth="50.0" prefWidth="100.0" text="Name" />
-                            <TableColumn fx:id="csPhoneColumn" minWidth="50.0" prefWidth="75.0" text="Phone" />
-                              <TableColumn fx:id="csEmailColumn" minWidth="50.0" prefWidth="100.0" text="Email" />
-                              <TableColumn fx:id="csAddressColumn" minWidth="60.0" prefWidth="120.0" text="Address" />
-                              <TableColumn fx:id="csFacilitiesColumn" minWidth="60.0" prefWidth="160.0" text="Facilities" />
-                              <TableColumn fx:id="csRatingColumn" minWidth="50.0" prefWidth="-1.0" text="Rating" />
-                          </columns>
+                        <TableView fx:id="lotsTable" tableMenuButtonVisible="true">
+                           <columns>
+                              <TableColumn fx:id="lotStatusColumn" editable="false" prefWidth="41.555543541908264" sortable="false" text="Status" />
+                              <TableColumn fx:id="lotImgColumn" editable="false" prefWidth="91.11114883422852" sortable="false" />
+                              <TableColumn fx:id="lotNameColumn" editable="false" prefWidth="165.5554656982422" sortable="false" text="Name" />
+                              <TableColumn fx:id="lotTypeColumn" editable="false" prefWidth="129.99993896484375" sortable="false" text="Type" />
+                              <TableColumn fx:id="lotYearColumn" editable="false" minWidth="6.2222900390625" prefWidth="65.111083984375" sortable="false" text="Year" />
+                              <TableColumn fx:id="lotGuidePriceColumn" editable="false" prefWidth="82.66665649414062" sortable="false" text="Guide Price" />
+                              <TableColumn fx:id="lotBidColumn" editable="false" prefWidth="81.11114501953125" sortable="false" text="Current Bid" />
+                           </columns>
                         </TableView>
                      </content>
                   </ScrollPane>

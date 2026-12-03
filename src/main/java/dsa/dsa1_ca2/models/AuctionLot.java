@@ -2,12 +2,12 @@ package dsa.dsa1_ca2.models;
 
 import dsa.dsa1_ca2.utils.HashTable;
 import dsa.dsa1_ca2.utils.LinkedList;
+import dsa.dsa1_ca2.utils.Utilities;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 public class AuctionLot implements Comparable<AuctionLot> {
-    private int id;
     private String name;
     private String description;
     private String type;
@@ -22,7 +22,6 @@ public class AuctionLot implements Comparable<AuctionLot> {
     // Constructors
     // basic constructor
     public AuctionLot(String name, String description, String type, String imageURL, LocalDate dateOfOrigin, double askingPrice){
-        setID();
         setName(name);
         setDescription(description);
         setType(type);
@@ -33,23 +32,11 @@ public class AuctionLot implements Comparable<AuctionLot> {
     }
 
     // search constructors
-    public AuctionLot(int id){
-        this.id=id;
-    }
-
     public AuctionLot(String name){
         setName(name);
     }
 
     // Getters & Setters
-    public int getID() {
-        return id;
-    }
-
-    public void setID() {
-        id=DataStorage.auctionLotsAPI.getNextLotID();
-    }
-
     public String getName() {
         return name;
     }
@@ -128,8 +115,21 @@ public class AuctionLot implements Comparable<AuctionLot> {
 
     public LinkedList<Bid> getBidsList(){return bids.getAll();}
 
+    public void sortBidsDefault(){bids.quickSort(Comparable::compareTo);}
+
+    public Bid getHighestBid(){
+        return bids.getAllQSorted().getFirst();
+    }
+
     public void setBids(HashTable<Bid> bids) {
         this.bids = bids;
+    }
+
+    public boolean matchFilter(LinkedList<String> types, double minBid, double maxBid, LocalDate minDoO, LocalDate maxDoO, boolean sold, boolean unsold){
+        return types.contains(type) &&
+                Utilities.validRange(getHighestBid().getAmount(), minBid, maxBid) &&
+                ((dateOfOrigin.isAfter(minDoO) && dateOfOrigin.isBefore(maxDoO)) || (dateOfOrigin.isEqual(minDoO)||dateOfOrigin.isEqual(maxDoO))) &&
+                (this.sold==sold||this.sold==unsold);
     }
 
     @Override
@@ -143,13 +143,19 @@ public class AuctionLot implements Comparable<AuctionLot> {
 
     @Override
     public int compareTo(AuctionLot o) {
-        return this.id-o.getID();
+        return this.name.compareTo(o.name);
     }
 
+    // means binary search method in LinkedList does not allow partial matches
     @Override
     public boolean equals(Object obj){
+        if(obj==null) return false;
         if(!(obj instanceof AuctionLot)) return false;
 
-        return this.id==((AuctionLot) obj).getID() || this.name.toLowerCase().contains((((AuctionLot) obj).name).toLowerCase());
+        return this.name.equalsIgnoreCase((((AuctionLot) obj).name));
+    }
+
+    public boolean partialMatch(String str){
+        return name.toLowerCase().contains(str.toLowerCase()) || type.toLowerCase().contains(str.toLowerCase()) || description.toLowerCase().contains(str.toLowerCase());
     }
 }

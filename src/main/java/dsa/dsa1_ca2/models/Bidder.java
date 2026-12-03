@@ -1,7 +1,6 @@
 package dsa.dsa1_ca2.models;
 
 public class Bidder implements Comparable<Bidder>{
-    private int id;
     private String name;
     private String address;
     private String phone;
@@ -10,7 +9,6 @@ public class Bidder implements Comparable<Bidder>{
     // Constructors
     // basic constructor
     public Bidder(String name, String address, String phone, String email){
-        setID();
         setName(name);
         setAddress(address);
         setPhone(phone);
@@ -18,23 +16,12 @@ public class Bidder implements Comparable<Bidder>{
     }
 
     // search constructors
-    public Bidder(int id){
-        this.id=id;
-    }
 
     public Bidder(String name){
         setName(name);
     }
 
     // Getters & Setters
-    public int getID() {
-        return id;
-    }
-
-    public void setID() {
-        id = DataStorage.biddersAPI.getNextBidderID();
-    }
-
     public String getName() {
         return name;
     }
@@ -69,7 +56,7 @@ public class Bidder implements Comparable<Bidder>{
 
     @Override
     public int compareTo(Bidder o) {
-        return this.id-o.id;
+        return this.name.compareTo(o.name);
     }
 
     @Override
@@ -81,9 +68,10 @@ public class Bidder implements Comparable<Bidder>{
         return sum;
     }
 
+    // means binary search in LinkedList does not allow partial match
     @Override
     public boolean equals(Object obj){
         if(!(obj instanceof Bidder)) return false;
-        return this.id==((Bidder) obj).id || this.name.toLowerCase().contains((((Bidder) obj).name).toLowerCase());
+        return this.name.equalsIgnoreCase((((Bidder) obj).name));
     }
 }

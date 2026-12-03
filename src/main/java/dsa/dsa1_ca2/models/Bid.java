@@ -3,42 +3,34 @@ package dsa.dsa1_ca2.models;
 import java.time.LocalDateTime;
 
 public class Bid implements Comparable<Bid>{
-    private int id;
-    private int bidderID;
-    private int lotID;
+    private String bidder;
+    private String lot;
     private double amount;
     private LocalDateTime dateTimePlaced;
 
     // Constructors
     // basic constructor
-    public Bid(int bidderID, int lotID, double amount, LocalDateTime dateTimePlaced){
-        setID();
-        setBidderID(bidderID);
-        setLotID(lotID);
+    public Bid(Bidder bidder, AuctionLot lot, double amount, LocalDateTime dateTimePlaced){
+        setBidder(bidder.getName());
+        setLot(lot.getName());
         setAmount(amount);
         setDateTimePlaced(dateTimePlaced);
     }
 
     // Getters & Setters
-    public int getID() {
-        return id;
+    public String getBidder() {
+        return bidder;
     }
 
-    public void setID() {
-        id = DataStorage.auctionLotsAPI.getNextBidID();
+    public void setBidder(String bidder) {
+        this.bidder = bidder;
     }
+    public void setBidder(Bidder bidder){this.bidder=bidder.getName();}
 
-    public int getBidderID() {
-        return bidderID;
-    }
+    public String getLot(){return lot;}
 
-    public void setBidderID(int bidderID) {
-        this.bidderID = bidderID;
-    }
-
-    public int getLotID(){return lotID;}
-
-    public void setLotID(int lotID){this.lotID=lotID;}
+    public void setLot(String lot){this.lot=lot;}
+    public void setLot(AuctionLot lot){this.lot=lot.getName();}
 
     public double getAmount() {
         return amount;
@@ -58,17 +50,17 @@ public class Bid implements Comparable<Bid>{
 
     @Override
     public int compareTo(Bid o) {
-        return this.id-o.id;
+        return Math.toIntExact(Math.round(this.amount - o.amount));
     }
 
     @Override
     public int hashCode(){
-        return id;
+        return bidder.hashCode()+lot.hashCode();
     }
 
     @Override
-    public boolean equals(Object obj){
-        if(!(obj instanceof Bid)) return false;
-        return this.id==((Bid) obj).id;
+    public boolean equals(Object o){
+        if(!(o instanceof Bid)) return false;
+        return this.bidder.equalsIgnoreCase(((Bid) o).bidder)&&this.lot.equalsIgnoreCase(((Bid) o).lot)&& Math.round(this.amount)==Math.round(((Bid) o).amount) &&this.dateTimePlaced==((Bid) o).dateTimePlaced;
     }
 }
