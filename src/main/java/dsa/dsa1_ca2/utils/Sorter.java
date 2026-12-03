@@ -1,5 +1,7 @@
 package dsa.dsa1_ca2.utils;
 
+import java.util.Comparator;
+
 /** just for practice w/ diff sorting algos **/
 public class Sorter {
 
@@ -34,6 +36,18 @@ public class Sorter {
 
             for(int i=sp+1; i<a.size();i++){
                 if(a.get(i).compareTo(a.get(sp))<0) idxOfSmallest=i;
+            }
+
+            if(idxOfSmallest!=sp) a.swap(idxOfSmallest, sp);
+        }
+    }
+
+    public static <T extends Comparable<T>> void selectionSort(LinkedList<T> a, Comparator<T> c){
+        for(int sp=0; sp<a.size()-1;sp++){
+            int idxOfSmallest = sp;
+
+            for(int i=sp+1; i<a.size();i++){
+                if(c.compare(a.get(i), a.get(sp))<0) idxOfSmallest=i;
             }
 
             if(idxOfSmallest!=sp) a.swap(idxOfSmallest, sp);
@@ -76,6 +90,17 @@ public class Sorter {
         }
     }
 
+    public static <T extends Comparable<T>> void insertionSort(LinkedList<T> a, Comparator<T> c){
+        for(int e=1; e<a.size(); e++){
+            T nextElem = a.get(e);
+            int i;
+
+            for(i=e;i>=1 && c.compare(a.get(i-1), nextElem)>0; i--) a.replace(i, a.get(i-1));
+
+            a.replace(i, nextElem);
+        }
+    }
+
     // compares pairs of adjacent elements & swaps them as required
     // uses multiple iterations
     // if no swaps performed in a given pass, list already sorted
@@ -102,6 +127,10 @@ public class Sorter {
                 if(a.get(i).compareTo(a.get(i+1))>0) a.swap(i, i+1);
             }
         }
+    }
+
+    public static <T extends Comparable<T>> void bubbleSort(LinkedList<T> a, Comparator<T> c){
+        
     }
 
     // variation on insertion sort that allows for the exchange of distant elements
