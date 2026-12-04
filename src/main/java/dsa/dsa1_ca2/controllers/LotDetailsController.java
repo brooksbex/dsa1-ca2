@@ -62,6 +62,8 @@ public class LotDetailsController extends Controller{
     private HBox saleTimeLabelHBox;
     @FXML
     private Label saleTimeLabel;
+    @FXML
+    private Button editButton;
 
     // make bid
     private VBox bidForm;
@@ -200,5 +202,9 @@ public class LotDetailsController extends Controller{
             lastView=view;
             HelloApplication.switchView("bidder-details-view.fxml", bidder);
         } else showAlert(Alert.AlertType.ERROR, "Selection Error", "Bidder not found", "Could not find bidder matching name: " + name + " in system.");
+    }
+
+    public void edit(ActionEvent event){
+        // TO-DO: CREATE EDIT FORM & IMPLEMENT EDIT
     }
 }
