@@ -78,4 +78,9 @@ public class Bidder implements Comparable<Bidder>{
         if(!(obj instanceof Bidder)) return false;
         return this.name.equalsIgnoreCase((((Bidder) obj).name));
     }
+
+    @Override
+    public String toString(){
+        return name;
+    }
 }
