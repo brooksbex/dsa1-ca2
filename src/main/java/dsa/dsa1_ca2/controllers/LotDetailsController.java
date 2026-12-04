@@ -1,11 +1,30 @@
 package dsa.dsa1_ca2.controllers;
 
+import dsa.dsa1_ca2.HelloApplication;
 import dsa.dsa1_ca2.models.AuctionLot;
 import dsa.dsa1_ca2.models.Bid;
 import dsa.dsa1_ca2.models.Bidder;
 import dsa.dsa1_ca2.models.View;
 import dsa.dsa1_ca2.utils.LinkedList;
+import javafx.beans.property.SimpleObjectProperty;
+import javafx.beans.property.SimpleStringProperty;
 import javafx.event.ActionEvent;
+import javafx.fxml.FXML;
+import javafx.geometry.Pos;
+import javafx.scene.Node;
+import javafx.scene.control.*;
+import javafx.scene.image.ImageView;
+import javafx.scene.input.MouseEvent;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.VBox;
+import javafx.scene.paint.Color;
+import javafx.scene.paint.Paint;
+
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+
+import static dsa.dsa1_ca2.models.DataStorage.biddersAPI;
+import static dsa.dsa1_ca2.models.DataStorage.lastView;
 
 public class LotDetailsController extends Controller{
     private AuctionLot lot;
@@ -14,10 +33,81 @@ public class LotDetailsController extends Controller{
                                     // and prepended to this list (data display)
                                     // so the data stays sorted by time & amount without excessive overhead (trading memory for speed)
 
+    // FXML Components
+    // info display
+    @FXML
+    private Label lotNameLabel;
+    @FXML
+    private ImageView lotImgView;
+    @FXML
+    private Label lotTypeLabel;
+    @FXML
+    private Label lotStatusLabel;
+    @FXML
+    private Label lotDescriptionLabel;
+    @FXML
+    private Label doOLabel;
+    @FXML
+    private Label askingPriceLabel;
+    @FXML
+    private HBox winningBidLabelHBox;
+    @FXML
+    private Label winningBidLabel;
+    @FXML
+    private HBox saleTimeLabelHBox;
+    @FXML
+    private Label saleTimeLabel;
+
+    // make bid
+    private VBox bidForm;
+    private Spinner<Double> amtSpinner;
+    private ChoiceBox<Bidder> bidderCB;
+
+    // table
+    @FXML
+    private TableView<Bid> bidsTable;
+    @FXML
+    private TableColumn<Bid, String> bidDateTimeColumn;
+    @FXML
+    private TableColumn<Bid, Double> bidAmountColumn;
+    @FXML
+    private TableColumn<Bid, String> bidBidderColumn;
+
     @Override
     public void initView() {
         initView(lot);
+        // sorts bids list only if list not initialized yet
         bids= bids==null? lot.getBidsList(Comparable::compareTo) : bids;
+
+        // set display text/nodes
+        lotNameLabel.setText(lot.getName());
+        lotTypeLabel.setText(lot.getType());
+        lotStatusLabel.setText(lot.isSold() ? "Sold" : "Not Sold");
+        lotStatusLabel.setTextFill(lot.isSold() ? Color.rgb(84,7,2) : Color.rgb(0,0,0));
+        lotDescriptionLabel.setText(lot.getDescription());
+        doOLabel.setText(lot.getDateOfOrigin().format(DateTimeFormatter.ofPattern("dd/MM/yyyy")));
+        askingPriceLabel.setText(String.valueOf(lot.getAskingPrice()));
+        winningBidLabelHBox.setVisible(lot.isSold());
+        winningBidLabel.setText(lot.isSold() ? String.valueOf(lot.getFinalPrice()) : "");
+        saleTimeLabelHBox.setVisible(lot.isSold());
+        saleTimeLabel.setText(lot.isSold() ? lot.getDateTimeOfSale().format(DateTimeFormatter.ofPattern("HH:mm:ss yyyy-MM-dd")) : "");
+        try {
+            lotImgView=new ImageView(lot.getImageURL());
+        } catch (Exception e) {
+            showAlert(Alert.AlertType.ERROR, "Error: Image Not Displayed", "Image could not be displayed", e.toString());
+        }
+
+        // set column value factories
+        bidDateTimeColumn.setCellValueFactory(d-> new SimpleStringProperty(d.getValue().getDateTimePlaced().format(DateTimeFormatter.ofPattern("HH:mm:ss yyyy-MM-dd"))));
+        bidAmountColumn.setCellValueFactory(d-> new SimpleObjectProperty<>(d.getValue().getAmount()));
+        bidBidderColumn.setCellValueFactory(d-> new SimpleStringProperty(d.getValue().getBidder()));
+
+        // init table
+        bidsTable.setItems(bids.customListToObservable());
+        bidsTable.setPlaceholder(new Label("No bids have been placed on this lot!"));
+
+        // init bid form
+        initBidForm();
     }
 
     @Override
@@ -32,9 +122,14 @@ public class LotDetailsController extends Controller{
     }
 
     public void addBid(ActionEvent event){
-        if(!verifyForm(event)) return;
+        initBidForm();
+        ((VBox) ((VBox) lotNameLabel.getScene().getRoot()).getChildren().getLast()).getChildren().add(3, bidForm);
 
+        if(!verifyForm(event)) return;
         // add bid to lot hashtable AND this.bids
+        Bid bid = new Bid(bidderCB.getValue(), lot, amtSpinner.getValue(), LocalDateTime.now());
+        bids.prepend(bid);
+        lot.addBid(bid);
 
         clearForm(event);
         initView();
@@ -43,5 +138,37 @@ public class LotDetailsController extends Controller{
     @Override
     public boolean verifyForm(ActionEvent event){
         // include making sure the bid offer is > the current highest bid
+        return amtSpinner.getValue()>lot.getHighestBid().getAmount() && bidderCB.getValue()!=null;
+    }
+
+    @Override
+    public void clearForm(ActionEvent event){
+        VBox vb = ((VBox) ((VBox) lotNameLabel.getScene().getRoot()).getChildren().getLast());
+        vb.getChildren().remove(bidForm);
+        bidForm=null;
+    }
+
+    private void initBidForm(){
+        amtSpinner = new Spinner<>();
+        double min = lot.getHighestBid().getAmount();
+        amtSpinner.setValueFactory(new SpinnerValueFactory.DoubleSpinnerValueFactory(min, 999999.99, min, 50));
+        HBox amtHB = new HBox(5, new Label("Amount: €"), amtSpinner);
+        amtHB.setAlignment(Pos.CENTER);
+        bidderCB = new ChoiceBox<>(biddersAPI.getBiddersList().customListToObservable());
+        HBox bidderHB = new HBox(5, new Label("Bidder:"), bidderCB);
+        bidderHB.setAlignment(Pos.CENTER);
+        Button submitBid = new Button("Submit");
+        submitBid.setOnAction(this::addBid);
+        bidForm = new VBox(5, amtHB, bidderHB, submitBid);
+        bidForm.setAlignment(Pos.CENTER);
+    }
+
+    private void selectBid(MouseEvent event){
+        String name = bidsTable.getSelectionModel().getSelectedItem().getBidder();
+        Bidder bidder = biddersAPI.findBidder(name);
+        if(bidder!=null){
+            lastView=view;
+            HelloApplication.switchView("bidder-details-view.fxml", bidder);
+        } else showAlert(Alert.AlertType.ERROR, "Selection Error", "Bidder not found", "Could not find bidder matching name: " + name + " in system.");
     }
 }
