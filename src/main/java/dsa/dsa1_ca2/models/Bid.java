@@ -7,6 +7,7 @@ public class Bid implements Comparable<Bid>{
     private String lot;
     private double amount;
     private LocalDateTime dateTimePlaced;
+    private boolean winner;
 
     // Constructors
     // basic constructor
@@ -46,6 +47,14 @@ public class Bid implements Comparable<Bid>{
 
     public void setDateTimePlaced(LocalDateTime dateTimePlaced) {
         this.dateTimePlaced = dateTimePlaced;
+    }
+
+    public boolean isWinner() {
+        return winner;
+    }
+
+    public void setWinner(boolean winner) {
+        this.winner = winner;
     }
 
     @Override

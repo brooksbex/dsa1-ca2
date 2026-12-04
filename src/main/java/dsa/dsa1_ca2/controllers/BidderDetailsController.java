@@ -6,6 +6,10 @@ import dsa.dsa1_ca2.models.View;
 
 public class BidderDetailsController extends Controller{
     private Bidder bidder;
+
+    // FXML components
+
+
     @Override
     public void initView() {
         initView(bidder);

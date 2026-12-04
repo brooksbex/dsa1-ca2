@@ -18,7 +18,6 @@
 <?import javafx.scene.shape.SVGPath?>
 <?import javafx.scene.text.Font?>
 
-
 <VBox prefHeight="600.0" prefWidth="1000.0" xmlns="http://javafx.com/javafx/27.0.1.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="dsa.dsa1_ca2.controllers.LotDetailsController">
    <children>
       <MenuBar>
@@ -59,32 +58,37 @@
          <children>
             <VBox alignment="CENTER">
                <children>
-                  <Label fx:id="lotNameLabel" alignment="CENTER" prefHeight="35.0" prefWidth="160.0" text="Lot Name" textAlignment="CENTER">
-                     <font>
-                        <Font name="System Bold" size="24.0" />
-                     </font>
-                  </Label>
-                  <HBox alignment="CENTER" fillHeight="false" prefWidth="200.0" spacing="5.0" VBox.vgrow="NEVER">
+                  <HBox fx:id="headerHB" alignment="CENTER" spacing="10.0">
                      <children>
-                        <Label fx:id="lotTypeLabel" text="type">
-                           <font>
-                              <Font size="18.0" />
-                           </font>
-                        </Label>
-                        <Label text="—">
-                           <font>
-                              <Font size="18.0" />
-                           </font>
-                        </Label>
-                        <Label fx:id="lotStatusLabel" text="status">
-                           <font>
-                              <Font size="18.0" />
-                           </font>
-                        </Label>
+                        <VBox alignment="CENTER" HBox.hgrow="NEVER">
+                           <children>
+                              <Label fx:id="lotNameLabel" alignment="CENTER" prefHeight="35.0" prefWidth="160.0" text="Lot Name" textAlignment="CENTER">
+                                 <font>
+                                    <Font name="System Bold" size="24.0" />
+                                 </font>
+                              </Label>
+                              <HBox alignment="CENTER" fillHeight="false" prefWidth="200.0" spacing="5.0">
+                                 <children>
+                                    <Label fx:id="lotTypeLabel" text="type">
+                                       <font>
+                                          <Font size="18.0" />
+                                       </font>
+                                    </Label>
+                                    <Label text="—">
+                                       <font>
+                                          <Font size="18.0" />
+                                       </font>
+                                    </Label>
+                                    <Label fx:id="lotStatusLabel" text="status">
+                                       <font>
+                                          <Font size="18.0" />
+                                       </font>
+                                    </Label>
+                                 </children>
+                              </HBox>
+                           </children>
+                        </VBox>
                      </children>
-                     <VBox.margin>
-                        <Insets bottom="10.0" />
-                     </VBox.margin>
                   </HBox>
                </children>
             </VBox>
@@ -191,7 +195,7 @@
             </HBox>
             <ScrollPane fitToHeight="true" fitToWidth="true" style="-fx-region-background: 0,0,0,0;" VBox.vgrow="ALWAYS">
                <content>
-                  <TableView fx:id="bidsTable" onMouseClicked="#selectLot" tableMenuButtonVisible="true">
+                  <TableView fx:id="bidsTable" onMouseClicked="#selectBid" tableMenuButtonVisible="true">
                      <columns>
                         <TableColumn fx:id="bidDateTimeColumn" editable="false" prefWidth="168.0" sortable="false" text="Posted" />
                         <TableColumn fx:id="bidAmountColumn" editable="false" prefWidth="196.0" sortable="false" text="Amount" />

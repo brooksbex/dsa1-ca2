@@ -19,6 +19,8 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 import javafx.scene.paint.Paint;
+import javafx.scene.text.Font;
+import javafx.scene.text.FontWeight;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -35,6 +37,9 @@ public class LotDetailsController extends Controller{
 
     // FXML Components
     // info display
+    @FXML
+    private HBox headerHB;
+    private Button sellButton;
     @FXML
     private Label lotNameLabel;
     @FXML
@@ -76,8 +81,24 @@ public class LotDetailsController extends Controller{
     @Override
     public void initView() {
         initView(lot);
+    }
+
+    @Override
+    public void initView(AuctionLot lot) {
+        this.lot=lot;
+        view=new View(View.Page.LOT_DETAILS, lot);
+
+        sellButton=new Button("Sell");
+        sellButton.setOnAction(this::sell);
+        sellButton.setFont(Font.font(sellButton.getFont().getFamily(), FontWeight.BOLD, 14));
+
         // sorts bids list only if list not initialized yet
         bids= bids==null? lot.getBidsList(Comparable::compareTo) : bids;
+
+        if(!lot.isSold()&&bids.size()>0){
+            headerHB.getChildren().remove(sellButton);
+            headerHB.getChildren().add(sellButton);
+        }
 
         // set display text/nodes
         lotNameLabel.setText(lot.getName());
@@ -111,12 +132,6 @@ public class LotDetailsController extends Controller{
     }
 
     @Override
-    public void initView(AuctionLot lot) {
-        this.lot=lot;
-        view=new View(View.Page.LOT_DETAILS, lot);
-    }
-
-    @Override
     public void initView(Bidder bidder) {
         initView(lot);
     }
@@ -133,6 +148,20 @@ public class LotDetailsController extends Controller{
 
         clearForm(event);
         initView();
+    }
+
+    public void sell(ActionEvent event){
+        if(bids.size()==0) return;
+        Bid bid = lot.getHighestBid();
+        bid.setWinner(true);
+        lot.setDateTimeOfSale(LocalDateTime.now());
+        lot.setFinalPrice(bid.getAmount());
+        lot.setSold(true);
+        winningBidLabel.setText(String.valueOf(bid.getAmount()));
+        winningBidLabelHBox.setVisible(true);
+        saleTimeLabel.setText(lot.getDateTimeOfSale().format(DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss")));
+        saleTimeLabelHBox.setVisible(true);
+        headerHB.getChildren().remove(sellButton);
     }
 
     @Override
@@ -163,6 +192,7 @@ public class LotDetailsController extends Controller{
         bidForm.setAlignment(Pos.CENTER);
     }
 
+    @FXML
     private void selectBid(MouseEvent event){
         String name = bidsTable.getSelectionModel().getSelectedItem().getBidder();
         Bidder bidder = biddersAPI.findBidder(name);
