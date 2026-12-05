@@ -276,6 +276,14 @@ public class LinkedList<T extends Comparable<T>> implements Iterable<T> {
 
     // quicksorts the list using the provided comparator
     public LinkedList<T> quickSort(Comparator<T> c, int lowIdx, int highIdx) {
+        if(lowIdx<0) lowIdx=0;
+        if(highIdx>size-1) highIdx=size-1;
+        if(lowIdx>highIdx){
+            int tmp = highIdx;
+            highIdx=lowIdx;
+            lowIdx=tmp;
+        }
+
         int leftIdx = lowIdx;
         int rightIdx = highIdx;
         T pivot = get(lowIdx+(highIdx-lowIdx)/2);

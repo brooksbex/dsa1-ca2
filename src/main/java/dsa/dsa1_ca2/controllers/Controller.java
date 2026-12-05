@@ -182,13 +182,13 @@ public abstract class Controller {
     public void verifyLength(InputEvent event) {
         TextInputControl source = (TextInputControl) event.getSource();
         switch (source.getId()) {
-            case "newLotName", "newBidderName", "newName":
+            case "newLotName", "newBidderName", "newName", "editName":
                 if (source.getText().length() > MAX_NAME_LENGTH) source.deletePreviousChar();
                 return;
-            case "newLotDescription", "newDescription", "newBidderAddress":
+            case "newLotDescription", "newDescription", "newBidderAddress", "editDesc", "editAddr":
                 if (source.getText().length() > MAX_DESCRIPTION_LENGTH) source.deletePreviousChar();
                 return;
-            case "newBidderEmail":
+            case "newBidderEmail", "editEmail":
                 if(source.getText().length() > MAX_EMAIL_LENGTH) source.deletePreviousChar();
         }
     }
@@ -206,6 +206,10 @@ public abstract class Controller {
         if (!(Character.isDigit(source.getText().charAt(source.getLength()-1)))) {
             source.deletePreviousChar();
         }
+    }
+
+    boolean verifyTextInput(TextInputControl tic){
+        return !(tic.getText()==null || tic.getText().isBlank());
     }
 
     public void showAlert(Alert.AlertType type, String title, String header, String content){

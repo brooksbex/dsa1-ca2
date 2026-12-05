@@ -22,11 +22,11 @@ import javafx.scene.paint.Paint;
 import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 
-import static dsa.dsa1_ca2.models.DataStorage.biddersAPI;
-import static dsa.dsa1_ca2.models.DataStorage.lastView;
+import static dsa.dsa1_ca2.models.DataStorage.*;
 
 public class LotDetailsController extends Controller{
     private AuctionLot lot;
@@ -64,6 +64,9 @@ public class LotDetailsController extends Controller{
     private Label saleTimeLabel;
     @FXML
     private Button editButton;
+
+    // edit form
+    private VBox editVB;
 
     // make bid
     private VBox bidForm;
@@ -194,8 +197,7 @@ public class LotDetailsController extends Controller{
         bidForm.setAlignment(Pos.CENTER);
     }
 
-    @FXML
-    private void selectBid(MouseEvent event){
+    public void selectBid(MouseEvent event){
         String name = bidsTable.getSelectionModel().getSelectedItem().getBidder();
         Bidder bidder = biddersAPI.findBidder(name);
         if(bidder!=null){
@@ -205,6 +207,61 @@ public class LotDetailsController extends Controller{
     }
 
     public void edit(ActionEvent event){
-        // TO-DO: CREATE EDIT FORM & IMPLEMENT EDIT
+        HBox ebParent = ((HBox) editButton.getParent());
+        ebParent.getChildren().remove(editButton);
+
+        VBox vb = (VBox) headerHB.getParent();
+
+        TextField editName = new TextField();
+        editName.setPromptText("Lot Name");
+        editName.setText(lot.getName());
+        editName.setOnKeyPressed(this::verifyLength);
+
+        ChoiceBox<String> editType = new ChoiceBox<>(auctionLotsAPI.getLotTypes().customListToObservable());
+        editType.setValue(lot.getType());
+
+        Spinner<Double> editPrice = new Spinner<>();
+        editPrice.setValueFactory(new SpinnerValueFactory.DoubleSpinnerValueFactory(0.0, 999999.99, 0, 50));
+        editPrice.getValueFactory().setValue(lot.getAskingPrice());
+        editPrice.setPromptText("Asking Price");
+
+        DatePicker editDate = new DatePicker(lot.getDateOfOrigin());
+
+        HBox hb = new HBox(5, editPrice, editDate);
+        hb.setAlignment(Pos.CENTER);
+
+        TextArea editDesc = new TextArea();
+        editDesc.setText(lot.getDescription());
+        editDesc.setPromptText("Description");
+        editDesc.setWrapText(true);
+        editDesc.setOnKeyPressed(this::verifyLength);
+
+        Button editSubmit = new Button("Save Changes");
+        editSubmit.setDefaultButton(true);
+        editSubmit.setOnAction(e -> {
+            lot.setName(verifyTextInput(editName) ? editName.getText().trim() : lot.getName());
+            lot.setType((editType.getValue()==null || editType.getValue().isBlank()) ? lot.getType() : editType.getValue());
+            lot.setAskingPrice((editPrice.getValue()==null) ? lot.getAskingPrice() : editPrice.getValue());
+            lot.setDateOfOrigin((editDate.getValue()==null || LocalDate.now().isBefore(editDate.getValue())) ? lot.getDateOfOrigin() : editDate.getValue());
+            lot.setDescription(verifyTextInput(editDesc) ? editDesc.getText() : lot.getDescription());
+            vb.getChildren().remove(editVB);
+            ebParent.getChildren().add(editButton);
+            initView(lot);
+        });
+
+        Button editCancel = new Button("Cancel");
+        editCancel.setCancelButton(true);
+        editSubmit.setOnAction(e -> {
+            vb.getChildren().remove(editVB);
+            ebParent.getChildren().add(editButton);
+        });
+
+        HBox buttonHB = new HBox(5, editSubmit, editCancel);
+        buttonHB.setAlignment(Pos.CENTER);
+
+        editVB = new VBox(5, editName, editType, hb, editDesc, buttonHB);
+        editVB.setAlignment(Pos.CENTER);
+
+        vb.getChildren().add(1, editVB);
     }
 }
