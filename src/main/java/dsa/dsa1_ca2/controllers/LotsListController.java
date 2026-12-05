@@ -19,6 +19,7 @@ import javafx.scene.shape.SVGPath;
 import org.controlsfx.control.RangeSlider;
 
 import java.time.LocalDate;
+import java.util.Comparator;
 
 import static dsa.dsa1_ca2.models.DataStorage.auctionLotsAPI;
 
@@ -136,9 +137,21 @@ public class LotsListController extends Controller {
         }
 
         // TO-DO: handle sorting
+        int order = isDescCB.isSelected() ? 1 : -1; // multiply in comparator to reverse order
+        RadioMenuItem rmi = ((RadioMenuItem) ((RadioMenuItem) lotSortMenu.getItems().get(1)).getToggleGroup().getSelectedToggle());
+        String sortBy = rmi != null ? rmi.getText().toLowerCase() : null;
+        Comparator<AuctionLot> c;
+        switch (sortBy){
+            case "name" -> c = (a,b) -> a.compareTo(b)*order;
+            case "year" -> c = (a,b) -> (a.getDateOfOrigin().getYear()-b.getDateOfOrigin().getYear())*order;
+            case "type" -> c = (a,b) -> a.getType().compareToIgnoreCase(b.getType())*order;
+            case "highest bid" -> c = (a,b) -> Math.toIntExact((long) (a.getHighestBid().getAmount()-b.getHighestBid().getAmount()))*order;
+            case "asking price" -> c = (a,b) -> Math.toIntExact((long) (a.getAskingPrice()-b.getAskingPrice()))*order;
+            case null, default -> c = (a,b) -> a.compareTo(b)*order;
+        }
 
         // init table
-        lotsTable.setItems(lots.customListToObservable());
+        lotsTable.setItems(lots.quickSort(c, 0, lots.size()-1).customListToObservable());
         lotsTable.setPlaceholder(new Label(auctionLotsAPI.getAuctionLots().getItemCount()==0 ? "There are no lots in the system." : "No lots in the system match your search term and filter conditions."));
     }
 

@@ -12,6 +12,8 @@ import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import javafx.scene.input.MouseEvent;
 
+import java.util.Comparator;
+
 import static dsa.dsa1_ca2.models.DataStorage.*;
 
 public class BiddersListController extends Controller {
@@ -65,9 +67,18 @@ public class BiddersListController extends Controller {
         }
 
         // TO DO -- handle sorting
+        int order = isDescCB.isSelected() ? 1 : -1; // multiply in comparator to reverse order
+        RadioMenuItem rmi = (RadioMenuItem) ((RadioMenuItem) bidderSortMenu.getItems().get(1)).getToggleGroup().getSelectedToggle();
+        String sortBy = rmi!=null ? rmi.getText().toLowerCase() : null;
+        Comparator<Bidder> c;
+        switch (sortBy) {
+            case "name" -> c=(a,b)-> a.compareTo(b)*order;
+            case "email" -> c=(a,b) -> a.getEmail().compareToIgnoreCase(b.getEmail())*order;
+            case null, default -> c=(a,b)-> a.compareTo(b)*order;
+        }
 
         // init table
-        biddersTable.setItems(bidders.customListToObservable());
+        biddersTable.setItems(bidders.quickSort(c, 0, bidders.size()-1).customListToObservable());
         biddersTable.setPlaceholder(new Label(biddersAPI.getBidders().getItemCount()==0 ? "There are no bidders in the system" : "None of the bidders in the system match the search term"));
     }
 

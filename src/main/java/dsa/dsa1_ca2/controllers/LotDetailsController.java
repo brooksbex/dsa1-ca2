@@ -11,14 +11,13 @@ import javafx.beans.property.SimpleStringProperty;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.geometry.Pos;
-import javafx.scene.Node;
 import javafx.scene.control.*;
 import javafx.scene.image.ImageView;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
-import javafx.scene.paint.Paint;
+import javafx.scene.shape.SVGPath;
 import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
 
@@ -82,6 +81,8 @@ public class LotDetailsController extends Controller{
     private TableColumn<Bid, Double> bidAmountColumn;
     @FXML
     private TableColumn<Bid, String> bidBidderColumn;
+    @FXML
+    private TableColumn<Bid, Button> bidDelColumn;
 
     @Override
     public void initView() {
@@ -127,6 +128,13 @@ public class LotDetailsController extends Controller{
         bidDateTimeColumn.setCellValueFactory(d-> new SimpleStringProperty(d.getValue().getDateTimePlaced().format(DateTimeFormatter.ofPattern("HH:mm:ss yyyy-MM-dd"))));
         bidAmountColumn.setCellValueFactory(d-> new SimpleObjectProperty<>(d.getValue().getAmount()));
         bidBidderColumn.setCellValueFactory(d-> new SimpleStringProperty(d.getValue().getBidder()));
+        bidDelColumn.setCellValueFactory(d -> {
+            SVGPath no = new SVGPath();
+            no.setContent("M12.12 10l3.53 3.53-2.12 2.12L10 12.12l-3.54 3.54-2.12-2.12L7.88 10 4.34 6.46l2.12-2.12L10 7.88l3.54-3.53 2.12 2.12z");
+            Button button = new Button("", no);
+            button.setOnAction(this::withdrawBid);
+            return new SimpleObjectProperty<>(button);
+        });
 
         // init table
         bidsTable.setItems(bids.customListToObservable());
@@ -154,6 +162,17 @@ public class LotDetailsController extends Controller{
         clearForm(event);
         initView();
     }
+
+    public void withdrawBid(ActionEvent event){
+        Bid bid = ((TableCell<Bid, Button>) ((Button) event.getSource()).getParent()).getTableRow().getItem();
+        if(bid!=null){
+            bids.delete(bid);
+            lot.getBids().remove(bid);
+        }
+    }
+
+    // return type should be void, is boolean so it has a compile error until i implement it
+    public boolean withdrawLot(ActionEvent event)
 
     public void sell(ActionEvent event){
         if(bids.size()==0) return;
@@ -198,6 +217,9 @@ public class LotDetailsController extends Controller{
     }
 
     public void selectBid(MouseEvent event){
+        if(event.getSource() instanceof Button){
+            return;
+        }
         String name = bidsTable.getSelectionModel().getSelectedItem().getBidder();
         Bidder bidder = biddersAPI.findBidder(name);
         if(bidder!=null){

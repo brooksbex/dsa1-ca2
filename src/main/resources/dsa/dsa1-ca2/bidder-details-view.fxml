@@ -102,8 +102,9 @@
                      <columns>
                         <TableColumn fx:id="bidDateTimeColumn" editable="false" prefWidth="229.0" sortable="false" text="Posted" />
                         <TableColumn fx:id="bidAmountColumn" editable="false" prefWidth="208.0" sortable="false" text="Amount" />
-                        <TableColumn fx:id="bidLotColumn" editable="false" minWidth="0.0" prefWidth="466.0" sortable="false" text="Lot" />
-                        <TableColumn fx:id="bidWonColumn" editable="false" prefWidth="64.0" sortable="false" text="Won?" />
+                        <TableColumn fx:id="bidLotColumn" editable="false" minWidth="0.0" prefWidth="407.0" sortable="false" text="Lot" />
+                        <TableColumn fx:id="bidWonColumn" editable="false" prefWidth="81.0" sortable="false" text="Won?" />
+                        <TableColumn fx:id="bidDelColumn" editable="false" prefWidth="42.0" sortable="false" text="X" />
                      </columns>
                   </TableView>
                </content>

@@ -19,7 +19,6 @@ import javafx.scene.layout.VBox;
 import javafx.scene.shape.FillRule;
 import javafx.scene.shape.SVGPath;
 
-import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 
 import static dsa.dsa1_ca2.models.DataStorage.auctionLotsAPI;
@@ -57,6 +56,8 @@ public class BidderDetailsController extends Controller{
     private TableColumn<Bid, String> bidLotColumn;
     @FXML
     private TableColumn<Bid, SVGPath> bidWonColumn;
+    @FXML
+    private TableColumn<Bid, Button> bidDelColumn;
 
     @Override
     public void initView() {
@@ -89,6 +90,13 @@ public class BidderDetailsController extends Controller{
             SVGPath no = new SVGPath();
             no.setContent("M12.12 10l3.53 3.53-2.12 2.12L10 12.12l-3.54 3.54-2.12-2.12L7.88 10 4.34 6.46l2.12-2.12L10 7.88l3.54-3.53 2.12 2.12z");
             return new SimpleObjectProperty<>(d.getValue().isWinner() ? yes : no);
+        });
+        bidDelColumn.setCellValueFactory(d -> {
+            SVGPath no = new SVGPath();
+            no.setContent("M12.12 10l3.53 3.53-2.12 2.12L10 12.12l-3.54 3.54-2.12-2.12L7.88 10 4.34 6.46l2.12-2.12L10 7.88l3.54-3.53 2.12 2.12z");
+            Button button = new Button("", no);
+            button.setOnAction(this::withdrawBid);
+            return new SimpleObjectProperty<>(button);
         });
 
         // init table
@@ -153,6 +161,9 @@ public class BidderDetailsController extends Controller{
     }
 
     public void selectBid(MouseEvent event){
+        if(event.getSource() instanceof Button){
+            return;
+        }
         Bid b = bidsTable.getSelectionModel().getSelectedItem();
         if(b!=null){
             AuctionLot lot = auctionLotsAPI.findLot(b.getLot());
@@ -160,6 +171,16 @@ public class BidderDetailsController extends Controller{
                 lastView=view;
                 HelloApplication.switchView("lot-details-view.fxml", lot);
             } else showAlert(Alert.AlertType.ERROR, "Selection Error", "Lot not found", "Could not find lot matching name: " + b.getLot() + " in system.");
+        }
+    }
+
+    public void withdrawBid(ActionEvent event){
+        Bid bid = ((TableCell<Bid, Button>) ((Button) event.getSource()).getParent()).getTableRow().getItem();
+        if(bid!=null){
+            AuctionLot lot = auctionLotsAPI.findLot(bid.getLot());
+            if(lot!=null) {
+                lot.getBids().remove(bid);
+            }
         }
     }
 }
