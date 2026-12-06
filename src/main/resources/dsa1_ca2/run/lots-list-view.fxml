@@ -123,16 +123,16 @@
                   </Label>
                   <HBox alignment="CENTER" spacing="10.0">
                      <children>
-                        <TextField fx:id="searchBar" prefHeight="28.0" promptText="Search" HBox.hgrow="ALWAYS" />
-                        <MenuButton mnemonicParsing="false" prefHeight="28.0">
+                        <TextField fx:id="searchBar" onAction="#refresh" prefHeight="28.0" promptText="Search" HBox.hgrow="ALWAYS" />
+                        <MenuButton fx:id="filterButton" mnemonicParsing="false" onAction="#refresh" onMouseClicked="#refresh" prefHeight="28.0">
                            <items>
-                              <Menu fx:id="typeFilterMenu" mnemonicParsing="false" text="Type" />
+                              <Menu fx:id="typeFilterMenu" mnemonicParsing="false" onAction="#refresh" text="Type" />
                               <CustomMenuItem hideOnClick="false" mnemonicParsing="false" text="DateRange">
                                  <content>
                                     <HBox fillHeight="false" prefWidth="200.0" spacing="10.0">
                                        <children>
-                                          <DatePicker fx:id="minDateFilter" editable="true" promptText="Min. Date" />
-                                          <DatePicker fx:id="maxDateFilter" editable="true" layoutX="10.0" layoutY="10.0" promptText="Max Date" />
+                                          <DatePicker fx:id="minDateFilter" editable="true" onAction="#refresh" promptText="Min. Date" />
+                                          <DatePicker fx:id="maxDateFilter" editable="true" layoutX="10.0" layoutY="10.0" onAction="#refresh" promptText="Max Date" />
                                        </children>
                                     </HBox>
                                  </content>
@@ -148,12 +148,12 @@
                               </CustomMenuItem>
                               <CustomMenuItem hideOnClick="false" mnemonicParsing="false" text="SoldCB">
                                 <content>
-                                  <CheckBox fx:id="soldFilterCB" text="Sold" />
+                                  <CheckBox fx:id="soldFilterCB" onAction="#refresh" text="Sold" />
                                 </content>
                               </CustomMenuItem>
                               <CustomMenuItem hideOnClick="false" mnemonicParsing="false" text="UnsoldCB">
                                  <content>
-                                    <CheckBox fx:id="unsoldFilterCB" text="Unsold" />
+                                    <CheckBox fx:id="unsoldFilterCB" onAction="#refresh" text="Unsold" />
                                  </content>
                               </CustomMenuItem>
                            </items>
@@ -161,7 +161,7 @@
                               <SVGPath content="M3 7C3 6.44772 3.44772 6 4 6H20C20.5523 6 21 6.44772 21 7C21 7.55228 20.5523 8 20 8H4C3.44772 8 3 7.55228 3 7ZM6 12C6 11.4477 6.44772 11 7 11H17C17.5523 11 18 11.4477 18 12C18 12.5523 17.5523 13 17 13H7C6.44772 13 6 12.5523 6 12ZM9 17C9 16.4477 9.44772 16 10 16H14C14.5523 16 15 16.4477 15 17C15 17.5523 14.5523 18 14 18H10C9.44772 18 9 17.5523 9 17Z" fill="#000000aa" fillRule="EVEN_ODD" />
                            </graphic>
                         </MenuButton>
-                        <MenuButton fx:id="lotSortMenu" mnemonicParsing="false" prefHeight="28.0">
+                        <MenuButton fx:id="lotSortMenu" mnemonicParsing="false" onAction="#refresh" onMouseClicked="#refresh" prefHeight="28.0">
                           <items>
                               <CustomMenuItem hideOnClick="false" mnemonicParsing="false" text="Asc/Desc">
                                 <content>

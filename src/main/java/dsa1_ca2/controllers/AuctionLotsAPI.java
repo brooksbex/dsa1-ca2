@@ -42,9 +42,9 @@ public class AuctionLotsAPI {
         Utilities.addSkipDuplicates(lotTypes, type);
     }
 
-    // TO DO -- add more default types
     public void defaultLotTypes(){
-        lotTypes = new LinkedList<String>().add("Furniture").add("Ceramics").add("Upholstery");
+        lotTypes = new LinkedList<String>().add("Furniture").add("Ceramics").add("Upholstery").add("Media").add("Electronics").add("Housewares").add("Clothing").add("Linens").add("Jewelry").add("Toys").add("Shoes").add("Stationery").add("Misc");
+        lotTypes.quickSort(0, lotTypes.size()-1);
     }
 
     public LinkedList<Bid> getAllBids(){

@@ -69,6 +69,8 @@ public class LotDetailsController extends Controller{
     private VBox editVB;
 
     // make bid
+    @FXML
+    private Button addBidButton;
     private VBox bidForm;
     private Spinner<Double> amtSpinner;
     private ChoiceBox<Bidder> bidderCB;
@@ -143,6 +145,8 @@ public class LotDetailsController extends Controller{
 
         // init bid form
         initBidForm();
+        addBidButton.setVisible(!lot.isSold());
+        addBidButton.setDisable(!lot.isSold());
     }
 
     @Override
@@ -196,6 +200,7 @@ public class LotDetailsController extends Controller{
         saleTimeLabel.setText(lot.getDateTimeOfSale().format(DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss")));
         saleTimeLabelHBox.setVisible(true);
         headerHB.getChildren().remove(sellButton);
+        initView(lot);
     }
 
     @Override

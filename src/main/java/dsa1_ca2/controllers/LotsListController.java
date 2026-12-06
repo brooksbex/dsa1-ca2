@@ -9,13 +9,16 @@ import dsa1_ca2.utils.LinkedList;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.event.ActionEvent;
+import javafx.event.Event;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import javafx.scene.image.Image;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.HBox;
+import javafx.scene.paint.Color;
 import javafx.scene.shape.FillRule;
 import javafx.scene.shape.SVGPath;
+import javafx.scene.text.Font;
 import org.controlsfx.control.RangeSlider;
 
 import java.time.LocalDate;
@@ -85,6 +88,7 @@ public class LotsListController extends Controller {
 
         // init spinner(s)
         newLotPrice.setValueFactory(new SpinnerValueFactory.DoubleSpinnerValueFactory(0.0, 999999.99, 0, 50));
+        newLotPrice.setEditable(true);
 
         // avoid adding duplicates but don't destroy & recreate to avoid clearing filter selections on re-initializing view
         LinkedList<String> types = new LinkedList<>();
@@ -93,17 +97,30 @@ public class LotsListController extends Controller {
         }
         for(String type : auctionLotsAPI.getLotTypes()){
             if(!types.contains(type)){
-                CustomMenuItem cmi = new CustomMenuItem(new CheckBox(type));
+                CheckBox cb = new CheckBox(type);
+                cb.setTextFill(Color.rgb(0,0,0));
+                CustomMenuItem cmi = new CustomMenuItem(cb);
                 cmi.setHideOnClick(false);
+                cmi.setOnAction(this::refresh);
                 typeFilterMenu.getItems().add(cmi);
+                auctionLotsAPI.addLotType(type);
             }
         }
 
+        newLotType.setItems(auctionLotsAPI.getLotTypes().customListToObservable());
+
         // init range slider filter if necessary
-        bidRangeSliderFilter= bidRangeSliderFilter==null ? new RangeSlider(0.0d, 999999.99d, 0.0d, 999999.99d) : bidRangeSliderFilter;
+        bidRangeSliderFilter= bidRangeSliderFilter==null ? new RangeSlider(0.0d, 9999.99d, 0.0d, 999999.99d) : bidRangeSliderFilter;
         if(!bidRangeFilterBox.getChildren().contains(bidRangeSliderFilter)) bidRangeFilterBox.getChildren().add(bidRangeSliderFilter);
+        bidRangeSliderFilter.setOnMouseReleased(this::refresh);
+        bidRangeSliderFilter.setShowTickMarks(true);
+        bidRangeSliderFilter.setShowTickLabels(true);
+        bidRangeSliderFilter.setMajorTickUnit(250.0d);
 
+        initTable(types);
+    }
 
+    private void initTable(LinkedList<String> types){
         // init table columns
         lotStatusColumn.setCellValueFactory(d -> {
             SVGPath yes = new SVGPath();
@@ -128,15 +145,29 @@ public class LotsListController extends Controller {
         }
 
         // handle filter & search (filter first then search)
-        LinkedList<AuctionLot> lots = auctionLotsAPI.filterLots(types, bidRangeSliderFilter.getMin(), bidRangeSliderFilter.getMax(), minDateFilter.getValue()!=null ? minDateFilter.getValue() : LocalDate.MIN, maxDateFilter.getValue()!=null ? maxDateFilter.getValue() : LocalDate.MAX, soldFilterCB.isSelected(), unsoldFilterCB.isSelected());
-        String term = searchBar.getText();
+        LinkedList<AuctionLot> lots = auctionLotsAPI.filterLots(types.size()>0 ? types : auctionLotsAPI.getLotTypes(), bidRangeSliderFilter.getMin(), bidRangeSliderFilter.getMax(), minDateFilter.getValue()!=null ? minDateFilter.getValue() : LocalDate.MIN, maxDateFilter.getValue()!=null ? maxDateFilter.getValue() : LocalDate.MAX, soldFilterCB.isSelected(), unsoldFilterCB.isSelected());
+        String term = searchBar.getText().trim();
         if(term!=null && !term.isBlank()){
             AuctionLot exact = auctionLotsAPI.findLot(term);
             lots = auctionLotsAPI.search(exact, lots, term);
-            lots.prepend(exact);
+            if(exact!=null) lots.prepend(exact);
         }
 
-        // TO-DO: handle sorting
+        Comparator<AuctionLot> c = lots.size()>1 ? getAuctionLotComparator() : null;
+
+        // init table
+        if(lots!=null && lots.size()>1) lotsTable.setItems(lots.quickSort(c, 0, lots.size()-1).customListToObservable());
+        else if (lots!=null) lotsTable.setItems(lots.customListToObservable());
+        lotsTable.setPlaceholder(new Label(auctionLotsAPI.getAuctionLots().getItemCount()==0 ? "There are no lots in the system." : "No lots in the system match your search term and filter conditions."));
+
+    }
+
+    public void refresh(Event e){
+        //System.out.println(e.getSource());
+        initView();
+    }
+
+    private Comparator<AuctionLot> getAuctionLotComparator() {
         int order = isDescCB.isSelected() ? 1 : -1; // multiply in comparator to reverse order
         RadioMenuItem rmi = ((RadioMenuItem) ((RadioMenuItem) lotSortMenu.getItems().get(1)).getToggleGroup().getSelectedToggle());
         String sortBy = rmi != null ? rmi.getText().toLowerCase() : null;
@@ -148,10 +179,7 @@ public class LotsListController extends Controller {
             case "asking price" -> c = (a,b) -> Math.toIntExact((long) (a.getAskingPrice()-b.getAskingPrice()))*order;
             case null, default -> c = (a,b) -> a.compareTo(b)*order;
         }
-
-        // init table
-        if(lots!=null && lots.size()>0) lotsTable.setItems(lots.quickSort(c, 0, lots.size()-1).customListToObservable());
-        lotsTable.setPlaceholder(new Label(auctionLotsAPI.getAuctionLots().getItemCount()==0 ? "There are no lots in the system." : "No lots in the system match your search term and filter conditions."));
+        return c;
     }
 
     // not used

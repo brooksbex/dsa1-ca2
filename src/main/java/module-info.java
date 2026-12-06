@@ -13,4 +13,5 @@ module dsa1_ca2 {
     opens dsa1_ca2.run to javafx.fxml;
     opens dsa1_ca2.models to xstream, javafx.fxml;
     opens dsa1_ca2.controllers to xstream, javafx.fxml;
+    opens dsa1_ca2.utils to xstream;
 }

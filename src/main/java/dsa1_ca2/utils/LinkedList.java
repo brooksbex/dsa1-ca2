@@ -278,6 +278,7 @@ public class LinkedList<T extends Comparable<T>> implements Iterable<T> {
     public LinkedList<T> quickSort(Comparator<T> c, int lowIdx, int highIdx) {
         if(lowIdx<0) lowIdx=0;
         if(highIdx>size-1) highIdx=size-1;
+        if(Math.abs(highIdx-lowIdx)==0) return this;
         if(lowIdx>highIdx){
             int tmp = highIdx;
             highIdx=lowIdx;

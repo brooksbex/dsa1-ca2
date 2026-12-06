@@ -204,7 +204,7 @@
                      </font>
                   </Label>
                   <Separator prefHeight="0.0" prefWidth="279.0" visible="false" HBox.hgrow="ALWAYS" />
-                  <Button mnemonicParsing="false" onAction="#addBid" text="Make Bid">
+                  <Button fx:id="addBidButton" mnemonicParsing="false" onAction="#addBid" text="Make Bid">
                      <font>
                         <Font name="System Bold" size="14.0" />
                      </font>
