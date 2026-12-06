@@ -99,8 +99,8 @@ public class LotDetailsController extends Controller{
 
         LinkedList<Bid> bids = lot.getBidsList((a,b) -> Math.toIntExact(Math.round(a.getAmount() - b.getAmount()))*-1);
 
-        if(!lot.isSold()&&bids!=null&&bids.size()>0){
-            headerHB.getChildren().remove(sellButton);
+        headerHB.getChildren().setAll(headerHB.getChildren().getFirst());
+        if(!lot.isSold()&&bids!=null&&bids.size()>0&&!headerHB.getChildren().contains(sellButton)){
             headerHB.getChildren().add(sellButton);
         }
 

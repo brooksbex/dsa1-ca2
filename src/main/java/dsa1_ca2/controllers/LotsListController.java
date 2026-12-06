@@ -145,7 +145,7 @@ public class LotsListController extends Controller {
         }
 
         // handle filter & search (filter first then search)
-        LinkedList<AuctionLot> lots = auctionLotsAPI.filterLots(types.size()>0 ? types : auctionLotsAPI.getLotTypes(), bidRangeSliderFilter.getMin(), bidRangeSliderFilter.getMax(), minDateFilter.getValue()!=null ? minDateFilter.getValue() : LocalDate.MIN, maxDateFilter.getValue()!=null ? maxDateFilter.getValue() : LocalDate.MAX, soldFilterCB.isSelected(), unsoldFilterCB.isSelected());
+        LinkedList<AuctionLot> lots = auctionLotsAPI.filterLots(types.size()>0 ? types : auctionLotsAPI.getLotTypes(), bidRangeSliderFilter.getLowValue(), bidRangeSliderFilter.getHighValue(), minDateFilter.getValue()!=null ? minDateFilter.getValue() : LocalDate.MIN, maxDateFilter.getValue()!=null ? maxDateFilter.getValue() : LocalDate.MAX, soldFilterCB.isSelected(), unsoldFilterCB.isSelected());
         String term = searchBar.getText().trim();
         if(term!=null && !term.isBlank()){
             AuctionLot exact = auctionLotsAPI.findLot(term);
@@ -210,7 +210,7 @@ public class LotsListController extends Controller {
     public boolean verifyForm(ActionEvent event){
         LinkedList<String> errors = new LinkedList<>();
         if(newLotName.getText()==null || newLotName.getText().isBlank()) errors.add("Name");
-        //if(newLotImgURL.getText()==null || newLotImgURL.getText().isBlank()) errors.add("Image URL");     UNCOMMENT ONCE IMAGES WORKING
+        if(newLotImgURL.getText()==null || newLotImgURL.getText().isBlank()) errors.add("Image URL");
         if(newLotType.getValue()==null || newLotType.getValue().equalsIgnoreCase("select lot type")) errors.add("Type");
         if(newLotDateOfOrigin.getValue()==null || LocalDate.now().isBefore(newLotDateOfOrigin.getValue())) errors.add("Date of Origin");
         if(newLotDescription.getText()==null || newLotDescription.getText().isBlank()) errors.add("Description");
@@ -222,7 +222,7 @@ public class LotsListController extends Controller {
     public void addLot(ActionEvent event){
         if(!verifyForm(event)) return;
 
-        auctionLotsAPI.addLot(new AuctionLot(newLotName.getText().trim(), newLotDescription.getText().trim(), newLotType.getValue(), "", newLotDateOfOrigin.getValue(), newLotPrice.getValue()));
+        auctionLotsAPI.addLot(new AuctionLot(newLotName.getText().trim(), newLotDescription.getText().trim(), newLotType.getValue(), newLotImgURL.getText().trim(), newLotDateOfOrigin.getValue(), newLotPrice.getValue()));
         clearForm(event);
         initView();
     }

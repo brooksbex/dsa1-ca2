@@ -122,7 +122,7 @@ public class AuctionLot implements Comparable<AuctionLot> {
     public void sortBidsDefault(){bids.quickSort(Comparable::compareTo);}
 
     public Bid getHighestBid(){
-        return bids.getItemCount()==0 ? null : bids.getAllQSorted().getFirst();
+        return bids.getItemCount()==0 ? null : bids.getAllQSorted((a,b) -> Math.toIntExact(Math.round(a.getAmount() - b.getAmount()))*-1).getFirst();
     }
 
     public void setBids(HashTable<Bid> bids) {
@@ -139,7 +139,7 @@ public class AuctionLot implements Comparable<AuctionLot> {
             sold=unsold=true;
         }
         return types.contains(type) &&
-                (b==null ? true : Utilities.validRange(b.getAmount(), minBid, maxBid)) &&
+                (b == null || Utilities.validRange(b.getAmount(), minBid, maxBid)) &&
                 ((dateOfOrigin.isAfter(minDoO) && dateOfOrigin.isBefore(maxDoO)) || (dateOfOrigin.isEqual(minDoO)||dateOfOrigin.isEqual(maxDoO))) &&
                 (this.sold==sold||this.sold!=unsold);
     }
