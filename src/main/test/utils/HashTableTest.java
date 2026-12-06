@@ -1,7 +1,7 @@
 package utils;
 
-import dsa.dsa1_ca2.utils.LinkedList;
-import dsa.dsa1_ca2.utils.HashTable;
+import dsa1_ca2.utils.LinkedList;
+import dsa1_ca2.utils.HashTable;
 import org.junit.jupiter.api.*;
 
 import static org.junit.jupiter.api.Assertions.*;
