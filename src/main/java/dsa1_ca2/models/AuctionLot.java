@@ -35,6 +35,7 @@ public class AuctionLot implements Comparable<AuctionLot> {
     // search constructors
     public AuctionLot(String name){
         setName(name);
+        bids=new HashTable<>(10);
     }
 
     // Getters & Setters

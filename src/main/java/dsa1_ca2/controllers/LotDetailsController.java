@@ -102,9 +102,9 @@ public class LotDetailsController extends Controller{
         sellButton.setFont(Font.font(sellButton.getFont().getFamily(), FontWeight.BOLD, 14));
 
         // sorts bids list only if list not initialized yet
-        bids= bids==null? lot.getBidsList(Comparable::compareTo) : bids;
+        bids= bids==null||bids.size()==0 ? new LinkedList<>() : lot.getBidsList(Comparable::compareTo);
 
-        if(!lot.isSold()&&bids.size()>0){
+        if(!lot.isSold()&&bids!=null&&bids.size()>0){
             headerHB.getChildren().remove(sellButton);
             headerHB.getChildren().add(sellButton);
         }
@@ -143,10 +143,8 @@ public class LotDetailsController extends Controller{
         bidsTable.setItems(bids.customListToObservable());
         bidsTable.setPlaceholder(new Label("No bids have been placed on this lot!"));
 
-        // init bid form
-        initBidForm();
         addBidButton.setVisible(!lot.isSold());
-        addBidButton.setDisable(!lot.isSold());
+        addBidButton.setDisable(lot.isSold());
     }
 
     @Override
@@ -155,10 +153,10 @@ public class LotDetailsController extends Controller{
     }
 
     public void addBid(ActionEvent event){
-        initBidForm();
-        ((VBox) ((VBox) lotNameLabel.getScene().getRoot()).getChildren().getLast()).getChildren().add(3, bidForm);
-
-        if(!verifyForm(event)) return;
+        if(!verifyForm(event)) {
+            clearForm(event);
+            return;
+        }
         // add bid to lot hashtable AND this.bids
         Bid bid = new Bid(bidderCB.getValue(), lot, amtSpinner.getValue(), LocalDateTime.now());
         bids.prepend(bid);
@@ -205,8 +203,8 @@ public class LotDetailsController extends Controller{
 
     @Override
     public boolean verifyForm(ActionEvent event){
-        // include making sure the bid offer is > the current highest bid
-        return amtSpinner.getValue()>lot.getHighestBid().getAmount() && bidderCB.getValue()!=null;
+        Bid b =lot.getHighestBid();
+        return amtSpinner.getValue()>(b==null? 0 : b.getAmount()) && bidderCB.getValue()!=null;
     }
 
     @Override
@@ -216,10 +214,14 @@ public class LotDetailsController extends Controller{
         bidForm=null;
     }
 
-    private void initBidForm(){
+    public void initBidForm(ActionEvent event){
+        clearForm(event);
+
         amtSpinner = new Spinner<>();
-        double min = lot.getHighestBid().getAmount();
+        Bid b =lot.getHighestBid();
+        double min = b==null? 0 : b.getAmount();
         amtSpinner.setValueFactory(new SpinnerValueFactory.DoubleSpinnerValueFactory(min, 999999.99, min, 50));
+        amtSpinner.setEditable(true);
         HBox amtHB = new HBox(5, new Label("Amount: €"), amtSpinner);
         amtHB.setAlignment(Pos.CENTER);
         bidderCB = new ChoiceBox<>(biddersAPI.getBiddersList().customListToObservable());
@@ -229,6 +231,9 @@ public class LotDetailsController extends Controller{
         submitBid.setOnAction(this::addBid);
         bidForm = new VBox(5, amtHB, bidderHB, submitBid);
         bidForm.setAlignment(Pos.CENTER);
+
+        VBox vb = ((VBox) ((VBox) lotNameLabel.getScene().getRoot()).getChildren().getLast());
+        vb.getChildren().add(3, bidForm);
     }
 
     public void selectBid(MouseEvent event){
