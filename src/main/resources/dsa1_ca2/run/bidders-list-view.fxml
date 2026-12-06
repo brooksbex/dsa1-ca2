@@ -88,7 +88,7 @@
                               <Insets top="5.0" />
                            </VBox.margin>
                         </Button>
-                        <Label fx:id="formSubmitWarning" text="Fields must be valid!" textFill="RED" visible="false">
+                        <Label fx:id="formSubmitWarning" text="Fields must be valid!" textAlignment="CENTER" textFill="RED" visible="false" wrapText="true">
                            <font>
                               <Font size="10.0" />
                            </font>
