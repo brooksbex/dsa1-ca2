@@ -128,9 +128,16 @@ public abstract class Controller {
         lastView=view;
 
         switch(tmp.page){
-            case LOT_LIST, BIDDER_LIST: HelloApplication.switchView(tmp.path);
-            case LOT_DETAILS: HelloApplication.switchView(tmp.path, (AuctionLot) tmp.getData());
-            case BIDDER_DETAILS: HelloApplication.switchView(tmp.path, (Bidder) tmp.getData());
+            case LOT_LIST, BIDDER_LIST: {
+                HelloApplication.switchView(tmp.path);
+                break;
+            }
+            case LOT_DETAILS:
+                HelloApplication.switchView(tmp.path, (AuctionLot) tmp.getData());
+                break;
+            case BIDDER_DETAILS:
+                HelloApplication.switchView(tmp.path, (Bidder) tmp.getData());
+                break;
         }
     }
 
@@ -191,6 +198,10 @@ public abstract class Controller {
                 return;
             case "newBidderEmail", "editEmail":
                 if(source.getText().length() > MAX_EMAIL_LENGTH) source.deletePreviousChar();
+                return;
+            case "newBidderPhone":
+                if(source.getText().length() > 10) source.deletePreviousChar();
+
         }
     }
 
@@ -198,7 +209,7 @@ public abstract class Controller {
         TextField source = (TextField) event.getSource();
         boolean isEmail = Utilities.isEmail(source.getText());
         if(!isEmail) formSubmitWarning.setText("Email address must be valid!");
-        formSubmitWarning.setVisible(isEmail);
+        formSubmitWarning.setVisible(!isEmail);
     }
 
     public void verifyPhone(InputEvent event) {

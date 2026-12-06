@@ -33,13 +33,10 @@ public class View {
     }
 
     public Object getData(){
-        switch(page){
-            case LOT_DETAILS:
-                return lot;
-            case BIDDER_DETAILS:
-                return bidder;
-            default:
-                return null;
-        }
+        return switch (page) {
+            case LOT_DETAILS -> lot;
+            case BIDDER_DETAILS -> bidder;
+            default -> null;
+        };
     }
 }

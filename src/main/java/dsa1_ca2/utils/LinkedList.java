@@ -289,8 +289,8 @@ public class LinkedList<T extends Comparable<T>> implements Iterable<T> {
         int rightIdx = highIdx;
         T pivot = get(lowIdx+(highIdx-lowIdx)/2);
         while(leftIdx<=rightIdx){
-            while(c.compare(get(leftIdx), pivot)<0) leftIdx++;
-            while(c.compare(get(rightIdx), pivot)>0) rightIdx--;
+            while(Utilities.isValidIndex(this, leftIdx) && c.compare(get(leftIdx), pivot)<0) leftIdx++;
+            while(Utilities.isValidIndex(this, rightIdx) && c.compare(get(rightIdx), pivot)>0) rightIdx--;
             if(leftIdx<=rightIdx){
                 swap(leftIdx, rightIdx);
                 leftIdx++;

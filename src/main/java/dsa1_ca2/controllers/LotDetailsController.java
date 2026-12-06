@@ -30,10 +30,6 @@ import static dsa1_ca2.models.DataStorage.*;
 
 public class LotDetailsController extends Controller{
     private AuctionLot lot;
-    private LinkedList<Bid> bids; // used to avoid repeatedly sorting a complete bid list
-                                    // instead, additions are made both to the lot's bid list (data storage)
-                                    // and prepended to this list (data display)
-                                    // so the data stays sorted by time & amount without excessive overhead (trading memory for speed)
 
     // FXML Components
     // info display
@@ -101,8 +97,7 @@ public class LotDetailsController extends Controller{
         sellButton.setOnAction(this::sell);
         sellButton.setFont(Font.font(sellButton.getFont().getFamily(), FontWeight.BOLD, 14));
 
-        // sorts bids list only if list not initialized yet
-        bids= bids==null||bids.size()==0 ? new LinkedList<>() : lot.getBidsList(Comparable::compareTo);
+        LinkedList<Bid> bids = lot.getBidsList((a,b) -> Math.toIntExact(Math.round(a.getAmount() - b.getAmount()))*-1);
 
         if(!lot.isSold()&&bids!=null&&bids.size()>0){
             headerHB.getChildren().remove(sellButton);
@@ -112,7 +107,7 @@ public class LotDetailsController extends Controller{
         // set display text/nodes
         lotNameLabel.setText(lot.getName());
         lotTypeLabel.setText(lot.getType());
-        lotStatusLabel.setText(lot.isSold() ? "Sold" : "Not Sold");
+        lotStatusLabel.setText(lot.isSold() ? "Sold" : "Available");
         lotStatusLabel.setTextFill(lot.isSold() ? Color.rgb(84,7,2) : Color.rgb(0,0,0));
         lotDescriptionLabel.setText(lot.getDescription());
         doOLabel.setText(lot.getDateOfOrigin().format(DateTimeFormatter.ofPattern("dd/MM/yyyy")));
@@ -138,9 +133,10 @@ public class LotDetailsController extends Controller{
             button.setOnAction(this::withdrawBid);
             return new SimpleObjectProperty<>(button);
         });
+        bidDelColumn.setVisible(!lot.isSold());
 
         // init table
-        bidsTable.setItems(bids.customListToObservable());
+        bidsTable.setItems((bids!=null ? bids : new LinkedList<Bid>()).customListToObservable());
         bidsTable.setPlaceholder(new Label("No bids have been placed on this lot!"));
 
         addBidButton.setVisible(!lot.isSold());
@@ -159,7 +155,6 @@ public class LotDetailsController extends Controller{
         }
         // add bid to lot hashtable AND this.bids
         Bid bid = new Bid(bidderCB.getValue(), lot, amtSpinner.getValue(), LocalDateTime.now());
-        bids.prepend(bid);
         lot.addBid(bid);
 
         clearForm(event);
@@ -169,8 +164,8 @@ public class LotDetailsController extends Controller{
     public void withdrawBid(ActionEvent event){
         Bid bid = ((TableCell<Bid, Button>) ((Button) event.getSource()).getParent()).getTableRow().getItem();
         if(bid!=null){
-            bids.delete(bid);
             lot.getBids().remove(bid);
+            initView(lot);
         }
     }
 
@@ -187,8 +182,10 @@ public class LotDetailsController extends Controller{
     }
 
     public void sell(ActionEvent event){
-        if(bids.size()==0) return;
+        if(lot.getBids().getItemCount()==0) return;
         Bid bid = lot.getHighestBid();
+        if(bid==null) return;
+
         bid.setWinner(true);
         lot.setDateTimeOfSale(LocalDateTime.now());
         lot.setFinalPrice(bid.getAmount());
@@ -240,7 +237,9 @@ public class LotDetailsController extends Controller{
         if(event.getSource() instanceof Button){
             return;
         }
-        String name = bidsTable.getSelectionModel().getSelectedItem().getBidder();
+        Bid b =bidsTable.getSelectionModel().getSelectedItem();
+        if(b==null) return;
+        String name = b.getBidder();
         Bidder bidder = biddersAPI.findBidder(name);
         if(bidder!=null){
             lastView=view;

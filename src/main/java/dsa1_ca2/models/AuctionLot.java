@@ -117,7 +117,7 @@ public class AuctionLot implements Comparable<AuctionLot> {
 
     public LinkedList<Bid> getBidsList(){return bids.getAll();}
 
-    public LinkedList<Bid> getBidsList(Comparator<Bid> c){return bids.getAllQSorted(c);}
+    public LinkedList<Bid> getBidsList(Comparator<Bid> c){return bids.getItemCount()!=0 ? bids.getAllQSorted(c) : new LinkedList<>();}
 
     public void sortBidsDefault(){bids.quickSort(Comparable::compareTo);}
 

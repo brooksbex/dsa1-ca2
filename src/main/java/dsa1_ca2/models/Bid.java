@@ -64,7 +64,7 @@ public class Bid implements Comparable<Bid>{
 
     @Override
     public int hashCode(){
-        return bidder.hashCode()+lot.hashCode();
+        return dateTimePlaced.getSecond();
     }
 
     @Override

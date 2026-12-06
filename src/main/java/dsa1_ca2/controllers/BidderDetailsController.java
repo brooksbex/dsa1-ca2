@@ -87,9 +87,7 @@ public class BidderDetailsController extends Controller{
             SVGPath yes = new SVGPath();
             yes.setContent("M22 12C22 17.5228 17.5228 22 12 22C6.47715 22 2 17.5228 2 12C2 6.47715 6.47715 2 12 2C17.5228 2 22 6.47715 22 12ZM16.0303 8.96967C16.3232 9.26256 16.3232 9.73744 16.0303 10.0303L11.0303 15.0303C10.7374 15.3232 10.2626 15.3232 9.96967 15.0303L7.96967 13.0303C7.67678 12.7374 7.67678 12.2626 7.96967 11.9697C8.26256 11.6768 8.73744 11.6768 9.03033 11.9697L10.5 13.4393L12.7348 11.2045L14.9697 8.96967C15.2626 8.67678 15.7374 8.67678 16.0303 8.96967Z");
             yes.setFillRule(FillRule.EVEN_ODD);
-            SVGPath no = new SVGPath();
-            no.setContent("M12.12 10l3.53 3.53-2.12 2.12L10 12.12l-3.54 3.54-2.12-2.12L7.88 10 4.34 6.46l2.12-2.12L10 7.88l3.54-3.53 2.12 2.12z");
-            return new SimpleObjectProperty<>(d.getValue().isWinner() ? yes : no);
+            return new SimpleObjectProperty<>(d.getValue().isWinner() ? yes : null);
         });
         bidDelColumn.setCellValueFactory(d -> {
             SVGPath no = new SVGPath();
@@ -101,7 +99,7 @@ public class BidderDetailsController extends Controller{
 
         // init table
         LinkedList<Bid> bids = auctionLotsAPI.getBids(bidder.getName());
-        bids = bids.quickSort(0, bids.size()-1);
+        bids= bids==null||bids.size()==0 ? new LinkedList<>() : bids.quickSort((a,b) -> Math.toIntExact(Math.round(a.getAmount() - b.getAmount()))*-1,0, bids.size()-1);
         bidsTable.setItems(bids.customListToObservable());
     }
 
@@ -180,6 +178,7 @@ public class BidderDetailsController extends Controller{
             AuctionLot lot = auctionLotsAPI.findLot(bid.getLot());
             if(lot!=null) {
                 lot.getBids().remove(bid);
+                initView(bidder);
             }
         }
     }
