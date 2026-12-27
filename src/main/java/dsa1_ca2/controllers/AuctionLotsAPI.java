@@ -43,7 +43,7 @@ public class AuctionLotsAPI {
     }
 
     public void defaultLotTypes(){
-        lotTypes = new LinkedList<String>().add("Furniture").add("Ceramics").add("Upholstery").add("Media").add("Electronics").add("Housewares").add("Clothing").add("Linens").add("Jewelry").add("Toys").add("Shoes").add("Stationery").add("Misc");
+        lotTypes = new LinkedList<String>().add("Furniture").add("Ceramics").add("Upholstery").add("Media").add("Electronics").add("Housewares").add("Clothing").add("Linens").add("Jewelry").add("Toys").add("Shoes").add("Stationery").add("Vehicles").add("Misc");
         lotTypes.quickSort(0, lotTypes.size()-1);
     }
 
@@ -122,6 +122,4 @@ public class AuctionLotsAPI {
         }
         return lots;
     }
-
-    // TO DO: ADD SORT METHODS (?) or handle directly in controller?
 }

@@ -74,7 +74,7 @@ public class LotsListController extends Controller {
     @FXML
     private TableColumn<AuctionLot, SVGPath> lotStatusColumn; // indicates whether lot is sold or unsold
     @FXML
-    private TableColumn<AuctionLot, ImageView> lotImgColumn; // NOTE: IMAGES NEED FIXING
+    private TableColumn<AuctionLot, ImageView> lotImgColumn;
     @FXML
     private TableColumn<AuctionLot, String> lotNameColumn;
     @FXML
@@ -153,7 +153,6 @@ public class LotsListController extends Controller {
             no.setContent("M12.12 10l3.53 3.53-2.12 2.12L10 12.12l-3.54 3.54-2.12-2.12L7.88 10 4.34 6.46l2.12-2.12L10 7.88l3.54-3.53 2.12 2.12z");
             return new SimpleObjectProperty<>(d.getValue().isSold() ? yes : no);
         });
-        // TO-DO: MAKE IMAGES FUCKING WORK & SET THE IMAGE COLUMN CELL VALUE FACTORY
         lotImgColumn.setCellValueFactory(d -> new SimpleObjectProperty<>(new ImageView(new Image(d.getValue().getImageURL(), 50.0, 50.0, true, true))));
         lotNameColumn.setCellValueFactory(d -> new SimpleStringProperty(d.getValue().getName()));
         lotTypeColumn.setCellValueFactory(d-> new SimpleStringProperty(d.getValue().getType()));
