@@ -9,22 +9,8 @@ to implement:
 to test:
 
 lots list view:
-- search lots
-	- name
-	- type
-	- description
-- sort lots
-	- asc and desc for all sort options
+- sort lots by highest bid
 - back to lot/bidder details view (when applicable)
-
-bidders list view:
-- add bidder
-- search bidders
-	- name
-	- address?
-- sort bidders
-	- asc and desc for all sort options
-- select/view bidder
 
 lot details view:
 - edit lot info
@@ -52,3 +38,5 @@ bidder details view:
 - winning bids highlighted in list 
 
 to fix:
+- sort by highest bid not working
+- search bidder w/ term w/ no matches does nothing

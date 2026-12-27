@@ -8,6 +8,7 @@ import dsa1_ca2.utils.LinkedList;
 import dsa1_ca2.utils.Utilities;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.event.ActionEvent;
+import javafx.event.Event;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import javafx.scene.input.MouseEvent;
@@ -59,27 +60,31 @@ public class BiddersListController extends Controller {
 
         // search
         LinkedList<Bidder> bidders = biddersAPI.getBiddersList();
-        String term = searchBar.getText();
+        String term = searchBar.getText().trim();
         if(term!=null && !term.isBlank()){
             Bidder exact = biddersAPI.findBidder(term);
-            bidders = biddersAPI.search(exact, new LinkedList<>(), term);
-            bidders.prepend(exact);
+            bidders = biddersAPI.search(exact, bidders, term);
+            if(exact!=null) bidders.prepend(exact);
         }
 
-        // TO DO -- handle sorting
+        Comparator<Bidder> c = bidders.size()>1 ? getBidderComparator() : null;
+
+        // init table
+        if(bidders!=null&&bidders.size()>0) biddersTable.setItems(bidders.quickSort(c, 0, bidders.size()-1).customListToObservable());
+        else if (bidders!=null) biddersTable.setItems(bidders.customListToObservable());
+        biddersTable.setPlaceholder(new Label(biddersAPI.getBidders().getItemCount()==0 ? "There are no bidders in the system" : "None of the bidders in the system match the search term"));
+    }
+
+    private Comparator<Bidder> getBidderComparator() {
         int order = isDescCB.isSelected() ? 1 : -1; // multiply in comparator to reverse order
         RadioMenuItem rmi = (RadioMenuItem) ((RadioMenuItem) bidderSortMenu.getItems().get(1)).getToggleGroup().getSelectedToggle();
         String sortBy = rmi!=null ? rmi.getText().toLowerCase() : null;
         Comparator<Bidder> c;
         switch (sortBy) {
-            case "name" -> c=(a,b)-> a.compareTo(b)*order;
             case "email" -> c=(a,b) -> a.getEmail().compareToIgnoreCase(b.getEmail())*order;
             case null, default -> c=(a,b)-> a.compareTo(b)*order;
         }
-
-        // init table
-        if(bidders!=null&&bidders.size()>0) biddersTable.setItems(bidders.quickSort(c, 0, bidders.size()-1).customListToObservable());
-        biddersTable.setPlaceholder(new Label(biddersAPI.getBidders().getItemCount()==0 ? "There are no bidders in the system" : "None of the bidders in the system match the search term"));
+        return c;
     }
 
     // not used
@@ -107,6 +112,11 @@ public class BiddersListController extends Controller {
             lastView=view;
             HelloApplication.switchView("bidder-details-view.fxml", b);
         }
+    }
+
+    public void refresh(Event e){
+        //System.out.println(e.getSource());
+        initView();
     }
 
     @Override
