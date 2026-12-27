@@ -112,11 +112,14 @@ public class BidderDetailsController extends Controller{
         TextField editName = new TextField();
         editName.setText(bidder.getName());
         editName.setPromptText("Name");
+        editName.setOnKeyPressed(this::verifyLength);
+        editName.setId("editName");
 
         TextField editPhone = new TextField();
         editPhone.setText(bidder.getPhone());
         editPhone.setPromptText("Phone");
         editPhone.setOnKeyPressed(this::verifyPhone);
+        editPhone.setId("editPhone");
 
         formSubmitWarning = new Label("Email address must be valid!");
 
@@ -129,6 +132,7 @@ public class BidderDetailsController extends Controller{
         editAddr.setText(bidder.getAddress());
         editAddr.setPromptText("Address");
         editAddr.setOnKeyPressed(this::verifyLength);
+        editAddr.setId("editAddr");
 
         Button editSubmit = new Button("Save Changes");
         editSubmit.setDefaultButton(true);
@@ -138,15 +142,15 @@ public class BidderDetailsController extends Controller{
             bidder.setEmail(verifyTextInput(editEmail)&& Utilities.isEmail(editEmail.getText()) ? editEmail.getText() : bidder.getEmail());
             bidder.setAddress(verifyTextInput(editAddr) ? editAddr.getText() : bidder.getAddress());
             vb.getChildren().remove(editVB);
-            ebParent.getChildren().add(editButton);
+            ebParent.getChildren().add(1, editButton);
             initView(bidder);
         });
 
         Button editCancel = new Button("Cancel");
         editCancel.setCancelButton(true);
-        editSubmit.setOnAction(e -> {
+        editCancel.setOnAction(e -> {
             vb.getChildren().remove(editVB);
-            ebParent.getChildren().add(editButton);
+            ebParent.getChildren().add(1, editButton);
         });
 
         HBox buttonHB = new HBox(5, editSubmit, editCancel);

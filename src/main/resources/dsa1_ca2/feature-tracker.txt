@@ -6,12 +6,6 @@ to implement:
 
 to test:
 bidder details view: 
-- edit bidder info
-	- cancel
-	- change all fields
-	- change some fields
-	- leave some fields blank
-	- leave all fields blank
 - withdraw bid
 - winning bids highlighted in list 
 

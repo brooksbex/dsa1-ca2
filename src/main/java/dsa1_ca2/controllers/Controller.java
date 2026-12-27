@@ -156,7 +156,7 @@ public abstract class Controller {
         while(verified&&it.hasNext()){
             Node child = it.next();
             if(child instanceof TextField){
-                verified = !((TextField) child).getText().isEmpty();
+                verified = !((TextField) child).getText().isEmpty() && (!child.getId().toLowerCase().contains("phone") || ((TextField) child).getText().length() == 10);
             }
         }
         return verified;
@@ -200,7 +200,7 @@ public abstract class Controller {
             case "newBidderEmail", "editEmail":
                 if(source.getText().length() > MAX_EMAIL_LENGTH) source.deletePreviousChar();
                 return;
-            case "newBidderPhone":
+            case "newBidderPhone", "editPhone":
                 if(source.getText().length() > 10) source.deletePreviousChar();
 
         }
@@ -222,7 +222,7 @@ public abstract class Controller {
     }
 
     boolean verifyTextInput(TextInputControl tic){
-        return !(tic.getText()==null || tic.getText().isBlank());
+        return !(tic.getText()==null || tic.getText().isBlank()) && (!(tic.getId() != null && tic.getId().toLowerCase().contains("phone")) || tic.getText().length() == 10);
     }
 
     public void showAlert(Alert.AlertType type, String title, String header, String content){
