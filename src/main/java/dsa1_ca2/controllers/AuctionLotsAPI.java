@@ -110,15 +110,15 @@ public class AuctionLotsAPI {
     }
 
     // filters all auction lots
-    public LinkedList<AuctionLot> filterLots(LinkedList<String> types, double minBid, double maxBid, LocalDate minDoO, LocalDate maxDoO, boolean sold, boolean unsold){
-        return filterLots(auctionLots.getAll(), types, minBid, maxBid, minDoO, maxDoO, sold, unsold);
+    public LinkedList<AuctionLot> filterLots(LinkedList<String> types, double minBid, double maxBid, double minAskingPrice, double maxAskingPrice, LocalDate minDoO, LocalDate maxDoO, boolean sold, boolean unsold){
+        return filterLots(auctionLots.getAll(), types, minBid, maxBid, minAskingPrice, maxAskingPrice, minDoO, maxDoO, sold, unsold);
     }
 
     // filters a select list of auction lots
-    public LinkedList<AuctionLot> filterLots(LinkedList<AuctionLot> auctionLots, LinkedList<String> types, double minBid, double maxBid, LocalDate minDoO, LocalDate maxDoO, boolean sold, boolean unsold){
+    public LinkedList<AuctionLot> filterLots(LinkedList<AuctionLot> auctionLots, LinkedList<String> types, double minBid, double maxBid, double minAskingPrice, double maxAskingPrice, LocalDate minDoO, LocalDate maxDoO, boolean sold, boolean unsold){
         LinkedList<AuctionLot> lots = new LinkedList<>();
         for(AuctionLot lot : auctionLots){
-            if(lot.matchFilter(types, minBid, maxBid, minDoO, maxDoO, sold, unsold)) lots.add(lot);
+            if(lot.matchFilter(types, minBid, maxBid, minAskingPrice, maxAskingPrice, minDoO, maxDoO, sold, unsold)) lots.add(lot);
         }
         return lots;
     }

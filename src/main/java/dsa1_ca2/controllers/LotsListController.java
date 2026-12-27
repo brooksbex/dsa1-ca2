@@ -58,6 +58,9 @@ public class LotsListController extends Controller {
     @FXML
     private HBox bidRangeFilterBox;
     private RangeSlider bidRangeSliderFilter;
+    @FXML
+    private HBox askingPriceFilterBox;
+    private RangeSlider askingPriceSliderFilter;
 
     // Sort
     @FXML
@@ -109,16 +112,34 @@ public class LotsListController extends Controller {
 
         newLotType.setItems(auctionLotsAPI.getLotTypes().customListToObservable());
 
-        // init range slider filter if necessary
-        bidRangeSliderFilter= bidRangeSliderFilter==null ? new RangeSlider(0.0d, 9999.99d, 0.0d, 999999.99d) : bidRangeSliderFilter;
+        // init range slider filters if necessary
+        // to-do: fix how they look idk
+        bidRangeSliderFilter= bidRangeSliderFilter==null ? new RangeSlider(0.0d, 99999.99d, 0.0d, 999999.99d) : bidRangeSliderFilter;
         if(!bidRangeFilterBox.getChildren().contains(bidRangeSliderFilter)) bidRangeFilterBox.getChildren().add(bidRangeSliderFilter);
         bidRangeSliderFilter.setOnMouseReleased(this::refresh);
         bidRangeSliderFilter.setShowTickMarks(true);
         bidRangeSliderFilter.setShowTickLabels(true);
-        bidRangeSliderFilter.setMajorTickUnit(250.0d);
+        bidRangeSliderFilter.setMajorTickUnit(5000.0d);
+
+        askingPriceSliderFilter= askingPriceSliderFilter==null ? new RangeSlider(0.0d, 99999.99d, 0.0d, 999999.99d) : askingPriceSliderFilter;
+        if(!askingPriceFilterBox.getChildren().contains(askingPriceSliderFilter)) askingPriceFilterBox.getChildren().add(askingPriceSliderFilter);
+        askingPriceSliderFilter.setOnMouseReleased(this::refresh);
+        askingPriceSliderFilter.setShowTickMarks(true);
+        askingPriceSliderFilter.setShowTickLabels(true);
+        askingPriceSliderFilter.setMajorTickUnit(5000.0d);
 
         initTable(types);
     }
+
+    // doesnt work and idk why because it should be passing by reference
+//    private void initRangeSlider(HBox parent, RangeSlider slider, double min, double max, double low, double high, double majorTickUnit){
+//        slider = slider==null ? new RangeSlider(min, max, low, high) : slider;
+//        if(!parent.getChildren().contains(slider)) parent.getChildren().add(slider);
+//        slider.setOnMouseReleased(this::refresh);
+//        slider.setShowTickMarks(true);
+//        slider.setShowTickLabels(true);
+//        slider.setMajorTickUnit(majorTickUnit);
+//    }
 
     private void initTable(LinkedList<String> types){
         // init table columns
@@ -145,7 +166,7 @@ public class LotsListController extends Controller {
         }
 
         // handle filter & search (filter first then search)
-        LinkedList<AuctionLot> lots = auctionLotsAPI.filterLots(types.size()>0 ? types : auctionLotsAPI.getLotTypes(), bidRangeSliderFilter.getLowValue(), bidRangeSliderFilter.getHighValue(), minDateFilter.getValue()!=null ? minDateFilter.getValue() : LocalDate.MIN, maxDateFilter.getValue()!=null ? maxDateFilter.getValue() : LocalDate.MAX, soldFilterCB.isSelected(), unsoldFilterCB.isSelected());
+        LinkedList<AuctionLot> lots = auctionLotsAPI.filterLots(types.size()>0 ? types : auctionLotsAPI.getLotTypes(), bidRangeSliderFilter.getLowValue(), bidRangeSliderFilter.getHighValue(), askingPriceSliderFilter.getLowValue(), askingPriceSliderFilter.getHighValue(), minDateFilter.getValue()!=null ? minDateFilter.getValue() : LocalDate.MIN, maxDateFilter.getValue()!=null ? maxDateFilter.getValue() : LocalDate.MAX, soldFilterCB.isSelected(), unsoldFilterCB.isSelected());
         String term = searchBar.getText().trim();
         if(term!=null && !term.isBlank()){
             AuctionLot exact = auctionLotsAPI.findLot(term);

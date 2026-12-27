@@ -135,13 +135,14 @@ public class AuctionLot implements Comparable<AuctionLot> {
         return bids.prepend(bid);
     }
 
-    public boolean matchFilter(LinkedList<String> types, double minBid, double maxBid, LocalDate minDoO, LocalDate maxDoO, boolean sold, boolean unsold){
+    public boolean matchFilter(LinkedList<String> types, double minBid, double maxBid, double minAskingPrice, double maxAskingPrice, LocalDate minDoO, LocalDate maxDoO, boolean sold, boolean unsold){
         Bid b = getHighestBid();
         if(!sold && !unsold){
             sold=unsold=true;
         }
         return types.contains(type) &&
                 (b == null || Utilities.validRange(b.getAmount(), minBid, maxBid)) &&
+                Utilities.validRange(askingPrice, minAskingPrice, maxAskingPrice) &&
                 ((dateOfOrigin.isAfter(minDoO) && dateOfOrigin.isBefore(maxDoO)) || (dateOfOrigin.isEqual(minDoO)||dateOfOrigin.isEqual(maxDoO))) &&
                 (this.sold==sold||this.sold!=unsold);
     }

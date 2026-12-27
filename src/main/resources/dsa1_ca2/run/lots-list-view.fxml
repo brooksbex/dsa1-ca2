@@ -146,6 +146,15 @@
                                     </HBox>
                                  </content>
                               </CustomMenuItem>
+                              <CustomMenuItem hideOnClick="false" mnemonicParsing="false" text="AskingPriceRange">
+                                 <content>
+                                    <HBox fx:id="askingPriceFilterBox" fillHeight="false" prefWidth="200.0" spacing="5.0">
+                                       <children>
+                                          <Label text="Asking Price: €" />
+                                       </children>
+                                    </HBox>
+                                 </content>
+                              </CustomMenuItem>
                               <CustomMenuItem hideOnClick="false" mnemonicParsing="false" text="SoldCB">
                                 <content>
                                   <CheckBox fx:id="soldFilterCB" onAction="#refresh" text="Sold" />
