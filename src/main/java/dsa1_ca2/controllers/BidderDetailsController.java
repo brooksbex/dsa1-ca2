@@ -94,7 +94,7 @@ public class BidderDetailsController extends Controller{
             no.setContent("M12.12 10l3.53 3.53-2.12 2.12L10 12.12l-3.54 3.54-2.12-2.12L7.88 10 4.34 6.46l2.12-2.12L10 7.88l3.54-3.53 2.12 2.12z");
             Button button = new Button("", no);
             button.setOnAction(this::withdrawBid);
-            return new SimpleObjectProperty<>(button);
+            return auctionLotsAPI.findLot(d.getValue().getLot()).isSold() ? null : new SimpleObjectProperty<>(button);
         });
 
         // init table
