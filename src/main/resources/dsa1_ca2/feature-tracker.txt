@@ -2,27 +2,9 @@ to implement:
 - images
 	- lot list view in lotImgColumn
 	- lot details view in lotImgView
-- filter lots by asking price
-	- copy bid range structure: fxml hbox in sb, rangeslider in code
 
 
 to test:
-
-lot details view:
-- edit lot info
-	- cancel
-	- change all fields
-	- change some fields
-	- leave some fields blank
-	- leave all fields blank
-- withdraw bid
-- sell lot
-	- sell button goes away
-	- displays sold in status part of header
-	- displays amount of winning bid
-	- displays datetime of sell
-	- hides add bid button
-
 bidder details view: 
 - edit bidder info
 	- cancel
@@ -34,3 +16,4 @@ bidder details view:
 - winning bids highlighted in list 
 
 to fix:
+- 

@@ -257,6 +257,7 @@ public class LotDetailsController extends Controller{
         editName.setPromptText("Lot Name");
         editName.setText(lot.getName());
         editName.setOnKeyPressed(this::verifyLength);
+        editName.setId("editName");
 
         ChoiceBox<String> editType = new ChoiceBox<>(auctionLotsAPI.getLotTypes().customListToObservable());
         editType.setValue(lot.getType());
@@ -268,7 +269,8 @@ public class LotDetailsController extends Controller{
 
         DatePicker editDate = new DatePicker(lot.getDateOfOrigin());
 
-        HBox hb = new HBox(5, editPrice, editDate);
+        HBox hb = new HBox(5, new HBox(5, new Label("Asking Price: €"), editPrice), editDate);
+        ((HBox) hb.getChildren().getFirst()).setAlignment(Pos.CENTER);
         hb.setAlignment(Pos.CENTER);
 
         TextArea editDesc = new TextArea();
@@ -276,6 +278,7 @@ public class LotDetailsController extends Controller{
         editDesc.setPromptText("Description");
         editDesc.setWrapText(true);
         editDesc.setOnKeyPressed(this::verifyLength);
+        editDesc.setId("editDesc");
 
         Button editSubmit = new Button("Save Changes");
         editSubmit.setDefaultButton(true);
@@ -286,15 +289,15 @@ public class LotDetailsController extends Controller{
             lot.setDateOfOrigin((editDate.getValue()==null || LocalDate.now().isBefore(editDate.getValue())) ? lot.getDateOfOrigin() : editDate.getValue());
             lot.setDescription(verifyTextInput(editDesc) ? editDesc.getText() : lot.getDescription());
             vb.getChildren().remove(editVB);
-            ebParent.getChildren().add(editButton);
+            ebParent.getChildren().add(1, editButton);
             initView(lot);
         });
 
         Button editCancel = new Button("Cancel");
         editCancel.setCancelButton(true);
-        editSubmit.setOnAction(e -> {
+        editCancel.setOnAction(e -> {
             vb.getChildren().remove(editVB);
-            ebParent.getChildren().add(editButton);
+            ebParent.getChildren().add(1, editButton);
         });
 
         HBox buttonHB = new HBox(5, editSubmit, editCancel);
