@@ -122,7 +122,9 @@ public class AuctionLot implements Comparable<AuctionLot> {
     public void sortBidsDefault(){bids.quickSort(Comparable::compareTo);}
 
     public Bid getHighestBid(){
-        return bids.getItemCount()==0 ? null : bids.getAllQSorted((a,b) -> Math.toIntExact(Math.round(a.getAmount() - b.getAmount()))*-1).getFirst();
+        if(bids.getItemCount()==0) return new Bid();
+        Bid bid = bids.getAllQSorted((a,b) -> Math.toIntExact(Math.round(a.getAmount() - b.getAmount()))*-1).getFirst();
+        return bid==null ? new Bid() : bid;
     }
 
     public void setBids(HashTable<Bid> bids) {
@@ -169,5 +171,11 @@ public class AuctionLot implements Comparable<AuctionLot> {
 
     public boolean partialMatch(String str){
         return name.toLowerCase().contains(str.toLowerCase()) || type.toLowerCase().contains(str.toLowerCase()) || description.toLowerCase().contains(str.toLowerCase());
+    }
+
+    @Override
+    public String toString(){
+        Bid bid = getHighestBid();
+        return String.format("Name: %s | Type: %s | Highest Bid: %.2f", name, type, bid==null ? 0.0d : bid.getAmount());
     }
 }

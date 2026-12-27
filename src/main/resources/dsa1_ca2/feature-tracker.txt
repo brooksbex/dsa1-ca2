@@ -8,10 +8,6 @@ to implement:
 
 to test:
 
-lots list view:
-- sort lots by highest bid
-- back to lot/bidder details view (when applicable)
-
 lot details view:
 - edit lot info
 	- cancel
@@ -38,5 +34,3 @@ bidder details view:
 - winning bids highlighted in list 
 
 to fix:
-- sort by highest bid not working
-- search bidder w/ term w/ no matches does nothing

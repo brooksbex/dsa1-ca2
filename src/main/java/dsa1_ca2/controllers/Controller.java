@@ -114,6 +114,7 @@ public abstract class Controller {
             initView();
         } catch (Exception e){
             showAlert(Alert.AlertType.ERROR, "File I/O Error", "Session data could not be loaded", e.toString());
+            throw new Exception(e);
         }
     }
 

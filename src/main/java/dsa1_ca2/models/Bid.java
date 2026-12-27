@@ -18,6 +18,14 @@ public class Bid implements Comparable<Bid>{
         setDateTimePlaced(dateTimePlaced);
     }
 
+    // for use instead of null for getHighestBid
+    public Bid(){
+        setBidder("");
+        setLot("");
+        setAmount(0);
+        setDateTimePlaced(LocalDateTime.MIN);
+    }
+
     // Getters & Setters
     public String getBidder() {
         return bidder;

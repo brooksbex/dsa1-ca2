@@ -175,7 +175,7 @@ public class LotsListController extends Controller {
         switch (sortBy){
             case "year" -> c = (a,b) -> (a.getDateOfOrigin().getYear()-b.getDateOfOrigin().getYear())*order;
             case "type" -> c = (a,b) -> a.getType().compareToIgnoreCase(b.getType())*order;
-            case "highest bid" -> c = (a,b) -> Math.toIntExact((long) (a.getHighestBid().getAmount()-b.getHighestBid().getAmount()))*order;
+            case "highest bid" -> c = (a, b) -> Math.toIntExact((long) (a.getHighestBid().getAmount() - b.getHighestBid().getAmount())) * order;
             case "asking price" -> c = (a,b) -> Math.toIntExact((long) (a.getAskingPrice()-b.getAskingPrice()))*order;
             case null, default -> c = (a,b) -> a.compareTo(b)*order;
         }
