@@ -68,7 +68,7 @@ public class AuctionLot implements Comparable<AuctionLot> {
     }
 
     public void setImageURL(String imageURL) {
-        this.imageURL = imageURL;
+        this.imageURL = imageURL.substring(0, 5).equalsIgnoreCase("file:/") ? imageURL.replace("\\", "/") : "file:/"+imageURL.replace("\\", "/");
     }
 
     public LocalDate getDateOfOrigin() {

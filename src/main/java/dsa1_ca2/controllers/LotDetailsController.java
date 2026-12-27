@@ -93,6 +93,8 @@ public class LotDetailsController extends Controller{
         this.lot=lot;
         view=new View(View.Page.LOT_DETAILS, lot);
 
+        System.out.println(lot.getImageURL());
+
         sellButton=new Button("Sell");
         sellButton.setOnAction(this::sell);
         sellButton.setFont(Font.font(sellButton.getFont().getFamily(), FontWeight.BOLD, 14));

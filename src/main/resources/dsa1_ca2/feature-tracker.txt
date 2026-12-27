@@ -1,7 +1,4 @@
 to implement:
-- images
-	- lot list view in lotImgColumn
-	- lot details view in lotImgView
 - optional: sort options for bidder bid list (time, amount, lot name)
 
 to test:

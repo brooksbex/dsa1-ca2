@@ -13,6 +13,7 @@ import javafx.event.Event;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.HBox;
 import javafx.scene.paint.Color;
@@ -22,6 +23,7 @@ import javafx.scene.text.Font;
 import org.controlsfx.control.RangeSlider;
 
 import java.time.LocalDate;
+import java.util.Arrays;
 import java.util.Comparator;
 
 import static dsa1_ca2.models.DataStorage.auctionLotsAPI;
@@ -72,7 +74,7 @@ public class LotsListController extends Controller {
     @FXML
     private TableColumn<AuctionLot, SVGPath> lotStatusColumn; // indicates whether lot is sold or unsold
     @FXML
-    private TableColumn<AuctionLot, Image> lotImgColumn; // NOTE: IMAGES NEED FIXING
+    private TableColumn<AuctionLot, ImageView> lotImgColumn; // NOTE: IMAGES NEED FIXING
     @FXML
     private TableColumn<AuctionLot, String> lotNameColumn;
     @FXML
@@ -152,6 +154,7 @@ public class LotsListController extends Controller {
             return new SimpleObjectProperty<>(d.getValue().isSold() ? yes : no);
         });
         // TO-DO: MAKE IMAGES FUCKING WORK & SET THE IMAGE COLUMN CELL VALUE FACTORY
+        lotImgColumn.setCellValueFactory(d -> new SimpleObjectProperty<>(new ImageView(new Image(d.getValue().getImageURL(), 50.0, 50.0, true, true))));
         lotNameColumn.setCellValueFactory(d -> new SimpleStringProperty(d.getValue().getName()));
         lotTypeColumn.setCellValueFactory(d-> new SimpleStringProperty(d.getValue().getType()));
         lotYearColumn.setCellValueFactory(d -> new SimpleObjectProperty<>(d.getValue().getDateOfOrigin().getYear()));
